@@ -48,12 +48,12 @@ npm run check:worker
 
 All configuration is server-side. The Worker serves Firebase's public Web identifiers through `GET /api/config`; the client bundle contains **no API keys or secrets**.
 
-| Name | Location | Secret? | Purpose |
+| Name | Local | Deploy | Purpose |
 |---|---|---|---|
-| `FIREBASE_PROJECT_ID` | Worker `vars` / `.dev.vars` | No | Pinned token issuer & audience |
-| `FIREBASE_WEB_API_KEY` | Worker `vars` / `.dev.vars` | No (public identifier) | Firebase Web config via `/api/config` |
-| `FIREBASE_AUTH_DOMAIN` | Worker `vars` / `.dev.vars` | No | Firebase Auth domain |
-| `FIREBASE_APP_ID` | Worker `vars` / `.dev.vars` | No | Firebase app ID |
+| `FIREBASE_PROJECT_ID` | `.dev.vars` | `wrangler secret put` | Pinned token issuer & audience |
+| `FIREBASE_WEB_API_KEY` | `.dev.vars` | `wrangler secret put` | Firebase Web config via `/api/config` (public identifier, not a secret) |
+| `FIREBASE_AUTH_DOMAIN` | `.dev.vars` | `wrangler secret put` | Firebase Auth domain |
+| `FIREBASE_APP_ID` | `.dev.vars` | `wrangler secret put` | Firebase app ID |
 | `VITE_FIREBASE_*` | — | — | Not used; removed intentionally |
 
 If Firebase variables are empty, the UI displays a clear configuration-required state and never shows a logged-in state.
