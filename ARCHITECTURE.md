@@ -11,7 +11,8 @@
 ## 2. System shape
 
 ```
-Browser (React 19 + TypeScript + Vite + Tailwind CSS 4)
+Browser (React 19 + TypeScript + Vite + Tailwind CSS 4; no bundled keys)
+   |  GET /api/config -> public Firebase Web identifiers
    |  HTTPS / Bearer Firebase ID token
    v
 Cloudflare Workers (Hono 5, TypeScript)

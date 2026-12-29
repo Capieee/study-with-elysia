@@ -17,21 +17,20 @@ Online Mandarin (Simplified Chinese) learning platform for Vietnamese learners. 
 
 - Node.js 20+ (developed on v26.15.0), npm 11+
 - Cloudflare account with Workers + D1
-- Firebase project on Spark plan with Email/Password sign-in enabled
+- Firebase project on the Spark plan with Email/Password sign-in enabled
 - Wrangler CLI (`npx wrangler`)
 
 ## Setup
 
 ```bash
 npm install
-cp .env.example .env.local   # fill VITE_FIREBASE_* from Firebase console
-cp .dev.vars.example .dev.vars  # set FIREBASE_PROJECT_ID for local Worker dev
+cp .dev.vars.example .dev.vars  # fill Firebase project ID and public web config
 ```
 
-Copy `wrangler.jsonc.example` to `wrangler.jsonc` and set your D1 `database_id` after creating the database. Apply migrations:
+Copy `wrangler.jsonc` values into your own Wrangler configuration and replace the D1 `database_id` after creating the database (see `DEPLOYMENT.md`). Apply local migrations:
 
 ```bash
-npx wrangler d1 migrations apply study-with-elysia --local
+npm run db:migrate:local
 ```
 
 ## Local development
@@ -42,19 +41,22 @@ npm run typecheck
 npm run lint
 npm run test
 npm run build
+npm run check:worker
 ```
 
 ## Environment variables
 
+All configuration is server-side. The Worker serves Firebase's public Web identifiers through `GET /api/config`; the client bundle contains **no API keys or secrets**.
+
 | Name | Location | Secret? | Purpose |
 |---|---|---|---|
-| `VITE_FIREBASE_API_KEY` | client `.env.local` | No (public web config) | Firebase Web API key |
-| `VITE_FIREBASE_AUTH_DOMAIN` | client `.env.local` | No | Firebase Auth domain |
-| `VITE_FIREBASE_PROJECT_ID` | client `.env.local` | No | Firebase project ID |
-| `VITE_FIREBASE_APP_ID` | client `.env.local` | No | Firebase app ID |
 | `FIREBASE_PROJECT_ID` | Worker `vars` / `.dev.vars` | No | Pinned token issuer & audience |
+| `FIREBASE_WEB_API_KEY` | Worker `vars` / `.dev.vars` | No (public identifier) | Firebase Web config via `/api/config` |
+| `FIREBASE_AUTH_DOMAIN` | Worker `vars` / `.dev.vars` | No | Firebase Auth domain |
+| `FIREBASE_APP_ID` | Worker `vars` / `.dev.vars` | No | Firebase app ID |
+| `VITE_FIREBASE_*` | — | — | Not used; removed intentionally |
 
-No API keys or secrets are placed in frontend variables other than Firebase's public web config.
+If Firebase variables are empty, the UI displays a clear configuration-required state and never shows a logged-in state.
 
 ## Deployment
 

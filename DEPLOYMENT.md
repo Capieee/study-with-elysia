@@ -15,17 +15,16 @@
 ## Configuration
 
 `wrangler.jsonc` defines:
-- `name = "study-with-elysia"`, `compatibility_date = "2026-12-30"`
+- `name = "study-with-elysia"`, `compatibility_date = "2026-12-28"` (highest date supported by the installed Wrangler/workerd; re-check on deploy)
 - `main = "./src/server/index.ts"`
 - `assets = { directory: "./dist-client", binding: "ASSETS", not_found_handling: "single-page-application", run_worker_first: ["/api/*"] }`
-- `d1_databases = [{ binding = "DB", database_name = "study-with-elysia", database_id = "<replace-after-creation>" }]`
-- `vars = { FIREBASE_PROJECT_ID = "<your-firebase-project-id>" }` (non-secret)
+- `d1_databases = [{ binding: "DB", database_name: "study-with-elysia", database_id = "<replace-after-creation>" }]`
+- `vars = { FIREBASE_PROJECT_ID = "<your-firebase-project-id>", FIREBASE_WEB_API_KEY = "<public-web-api-key>", FIREBASE_AUTH_DOMAIN = "<project>.firebaseapp.com", FIREBASE_APP_ID = "<app-id>" }` (non-secret public identifiers served by `/api/config`)
 
 Worker secrets (set with `npx wrangler secret put <NAME>`, never committed):
 - None strictly required for Phase 1 token verification (Google public certs are fetched over HTTPS). Email provider API keys are added only when §17 #5 is resolved.
 
-Client build variables (`_env` / `.env.local`, git-ignored; Firebase web config is public by design, not a secret):
-- `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`
+Client build variables: **none**. Firebase's public Web config is returned by `GET /api/config`, so no keys or identifiers are embedded in the frontend bundle at build time.
 
 ## Procedures
 

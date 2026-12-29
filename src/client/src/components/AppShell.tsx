@@ -1,0 +1,86 @@
+import { useState, type ReactNode } from 'react';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { Brand } from './Brand';
+
+const NAV_ITEMS = [
+  { to: '/', label: 'Tổng quan', end: true },
+  { to: '/account', label: 'Tài khoản', end: false },
+];
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const { session, logout } = useAuth();
+  const navigate = useNavigate();
+  const [signingOut, setSigningOut] = useState(false);
+
+  const handleLogout = async () => {
+    setSigningOut(true);
+    try {
+      await logout();
+      navigate('/login', { replace: true });
+    } finally {
+      setSigningOut(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen lg:flex">
+      <aside
+        className="border-b px-4 py-4 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:border-b-0 lg:border-r lg:px-5 lg:py-6"
+        style={{ background: 'var(--color-surface)', borderColor: 'var(--color-border)' }}
+      >
+        <div className="flex items-center justify-between gap-3 lg:justify-start">
+          <Brand compact />
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={signingOut}
+            className="btn-secondary lg:hidden"
+          >
+            {signingOut ? 'Đang thoát…' : 'Thoát'}
+          </button>
+        </div>
+
+        <nav aria-label="Điều hướng chính" className="mt-4 flex gap-2 lg:mt-8 lg:flex-col">
+          {NAV_ITEMS.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              className="rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors"
+              style={({ isActive }) => ({
+                background: isActive ? 'var(--color-accent-soft)' : 'transparent',
+                color: isActive ? 'var(--color-accent-hover)' : 'var(--color-text)',
+              })}
+            >
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="mt-auto hidden border-t pt-4 lg:block" style={{ borderColor: 'var(--color-border)' }}>
+          <div className="mb-3 min-w-0">
+            <p className="truncate text-sm font-medium">{session?.user.displayName ?? 'Học viên'}</p>
+            <p className="truncate text-xs" style={{ color: 'var(--color-text-muted)' }}>
+              {session?.user.email}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={signingOut}
+            className="btn-secondary w-full"
+          >
+            {signingOut ? 'Đang thoát…' : 'Đăng xuất'}
+          </button>
+        </div>
+      </aside>
+
+      <div className="min-w-0 flex-1">
+        <main className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-8 sm:py-10">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}

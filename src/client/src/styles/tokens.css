@@ -1,0 +1,20 @@
+@theme {
+  --color-bg: #FBF8F6;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #F5F0EE;
+  --color-text: #2B2726;
+  --color-text-muted: #6F6663;
+  --color-accent: #C97B8F;
+  --color-accent-hover: #B5677C;
+  --color-accent-soft: #F8E8EC;
+  --color-border: #E9E1DE;
+  --color-success: #3E8E68;
+  --color-warning: #B87B3B;
+  --color-error: #B84C4C;
+
+  --radius-card: 16px;
+  --radius-control: 10px;
+
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans SC',
+    'PingFang SC', 'Microsoft YaHei', sans-serif;
+}

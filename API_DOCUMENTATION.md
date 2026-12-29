@@ -16,16 +16,16 @@ Base path: `/api`. All responses are JSON with `Content-Type: application/json; 
 | Method | Path | Auth | Request | Response `data` |
 |---|---|---|---|---|
 | `GET` | `/api/health` | None | — | `{ status: "ok", timestamp }` |
-| `GET` | `/api/config` | None | — | `{ firebase: { enabled, apiKey, authDomain, projectId, appId } \| null, emailResetEnabled: false }` (public client config only; no secrets) |
-| `POST` | `/api/auth/session` | Bearer Firebase ID token | optional `{ displayName?: string }` (used only on first provisioning) | `{ user: { id, email, displayName, role, status, timezone, createdAt }, profile: { dailyGoalMinutes } }` |
+| `GET` | `/api/config` | None | — | `{ firebase: { apiKey, authDomain, projectId, appId } \| null, emailResetEnabled: boolean, aiAvailable: boolean }` (public non-secret identifiers; serves the client so no keys are bundled) |
+| `POST` | `/api/auth/session` | Bearer Firebase ID token | optional `{ displayName?: string }` (used only on first provisioning) | `201` on first provisioning, `200` afterwards: `{ user: { id, email, displayName, role, status, timezone, createdAt }, profile: { dailyGoalMinutes, preferredHskVersion } }` |
 | `GET` | `/api/me` | Bearer Firebase ID token | — | `{ user, profile }` |
-| `PATCH` | `/api/me/profile` | Bearer Firebase ID token | `{ displayName?: string, dailyGoalMinutes?: number, timezone?: string }` | `{ user, profile }` |
-| `POST` | `/api/me/password-change` | Bearer Firebase ID token | `{ currentPassword: string, newPassword: string }` | `{ changed: true }`; delegated to Firebase Auth client SDK + server audit event (see note) |
+| `PATCH` | `/api/me/profile` | Bearer Firebase ID token | `{ displayName?: string, dailyGoalMinutes?: number, timezone?: string }` (at least one field) | `{ user, profile }` |
+| `POST` | `/api/me/password-change` | Bearer Firebase ID token | `{}` (no credentials) | `{ changed: true }` — client-confirmed audit event after Firebase `updatePassword` succeeds (see note) |
 
 ### Notes on authentication flows
 
-- **Registration, login, logout and in-session password change** are performed with the Firebase Authentication client SDK (`firebase/auth`) against Firebase Auth Spark. The Worker verifies the resulting ID token and provisions/loads the application user in D1. This avoids executing password hashing inside the 10 ms Workers Free CPU budget (§6.2).
-- **Forgot/reset password by email** is not enabled until a verified sending domain or approved zero-domain email path is configured (§17 #5). The UI MUST display a clear unavailable state rather than a fake success message.
+- **Registration, login, logout and in-session password change** are performed with the Firebase Authentication client SDK (`firebase/auth`) against Firebase Auth Spark; the client reauthenticates with the current password and calls `updatePassword` directly. The Worker never receives passwords. It verifies the resulting ID token and provisions/loads the application user in D1. This avoids executing password hashing inside the 10 ms Workers Free CPU budget (§6.2).
+- **Forgot/reset password by email** is not enabled until a verified sending domain or approved zero-domain email path is configured (§17 #5). `emailResetEnabled` is `false`; the UI displays a clear unavailable state rather than a fake success message.
 - **Access denial:** missing, malformed, expired or invalid tokens return `401 UNAUTHENTICATED`; a valid token for a suspended user returns `403 ACCOUNT_SUSPENDED`; role checks return `403 FORBIDDEN`.
 
 ## Planned endpoint groups (added per phase)

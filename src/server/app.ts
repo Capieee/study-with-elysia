@@ -1,0 +1,31 @@
+import { Hono } from 'hono';
+import type { createAuthMiddleware } from './middleware/auth';
+import { securityHeaders } from './middleware/security';
+import { toErrorResponse, failure } from './lib/errors';
+import { registerHealthRoutes } from './routes/health';
+import { registerConfigRoutes } from './routes/config';
+import { registerAuthRoutes, type AuthRouteDependencies } from './routes/auth';
+import { registerMeRoutes, type MeRouteDependencies } from './routes/me';
+import type { AppEnv } from './types';
+
+export interface AppDependencies extends AuthRouteDependencies, MeRouteDependencies {
+  authMiddleware: ReturnType<typeof createAuthMiddleware>;
+}
+
+export function createApp(deps: AppDependencies): Hono<AppEnv> {
+  const app = new Hono<AppEnv>();
+
+  app.onError(toErrorResponse);
+  app.notFound((c) => c.json(failure('NOT_FOUND', 'Không tìm thấy tài nguyên yêu cầu.'), 404));
+  app.use('*', securityHeaders);
+
+  registerHealthRoutes(app);
+  registerConfigRoutes(app);
+  registerAuthRoutes(app, deps);
+
+  app.use('/api/me', deps.authMiddleware);
+  app.use('/api/me/*', deps.authMiddleware);
+  registerMeRoutes(app, deps);
+
+  return app;
+}

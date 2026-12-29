@@ -1,0 +1,7 @@
+# Local Wrangler variables (git-ignored; never commit secret values)
+# Firebase project ID used to pin token issuer/audience
+FIREBASE_PROJECT_ID=
+# Public Firebase Web app identifiers served by /api/config (not secrets)
+FIREBASE_WEB_API_KEY=
+FIREBASE_AUTH_DOMAIN=
+FIREBASE_APP_ID=

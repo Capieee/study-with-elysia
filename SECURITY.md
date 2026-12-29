@@ -11,7 +11,8 @@
 | XSS | React automatic escaping, no `dangerouslySetInnerHTML`; strict CSP on responses; user content treated as untrusted. |
 | CSRF | Bearer-token Authorization header (not cookie-authenticated state); no ambient cookie credentials on API routes. |
 | Brute force / abuse | In-memory per-IP token-bucket rate limiting on `/api/auth/session` and `/api/me/*`; Zod input limits; Firebase Auth provides its own anti-abuse controls. |
-| Secret leakage | Public `/api/config` returns only non-secret Firebase client identifiers; all server secrets via Wrangler secrets / `.dev.vars`; `.gitignore` excludes `.env*`, `.dev.vars`, `*.pem`, `*.key`. |
+| Secret leakage | Public `/api/config` returns only non-secret Firebase Web identifiers; **no API keys or secrets in frontend env variables or client bundle**; all server secrets via Wrangler secrets / `.dev.vars`; `.gitignore` excludes `.env*`, `.dev.vars`, `*.pem`, `*.key`. |
+| Credential exposure | Passwords are sent only by the browser to Firebase Auth; the Worker never receives, logs or stores passwords, and `/api/me/password-change` accepts no credential fields. |
 | Error information disclosure | Centralized error envelope; unknown errors return `500 INTERNAL_ERROR` with no internals; logs never include credentials, tokens or secrets. |
 | Clickjacking / MIME sniffing / referrer leakage | `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, CSP. |
 
