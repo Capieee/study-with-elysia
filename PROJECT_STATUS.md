@@ -1,7 +1,7 @@
 # PROJECT_STATUS — Study with Elysia
 
 **Last updated:** 2026-12-30
-**Current phase:** Phase 0 (Audit and foundation) — **completed**; Phase 1 (Infrastructure and auth) — **vertical slice implemented and locally verified; real Workers CPU measurement and Firebase configuration still pending**.
+**Current phase:** Phase 0 (Audit and foundation) — **completed**; Phase 1 (Infrastructure and auth) — **implemented, deployed on Cloudflare Workers Free (`https://study-with-elysia.elysiaa27.workers.dev`), CPU measured (§6.2); remaining: add the deployed domain to Firebase Authorized domains, real-user E2E login, and publish the repository**.
 **Official name:** Study with Elysia. UI language: Vietnamese. Learning language: Simplified Chinese (extensible to Traditional).
 
 ## 1. Audit result (Phase 0)
@@ -16,11 +16,11 @@
 | Phase | Milestone | Evidence |
 |---|---|---|
 | 0 | Repository audit, decision log, architecture/data/API/security/testing/deployment documentation, Git initialization | `ARCHITECTURE.md`, `DATABASE_SCHEMA.md`, `API_DOCUMENTATION.md`, `SECURITY.md`, `TESTING.md`, `DEPLOYMENT.md`, `README.md`, `.gitignore`, local commit `d25ddee` |
-| 1 | React/Vite/Tailwind SPA, Hono Worker, D1 migration, Firebase ID token verification, server-side user provisioning, protected routes, profile persistence, password change, security headers, rate limiting, unit + integration tests | `src/`, `migrations/0001_init.sql`, `wrangler.jsonc`, `tests/`; command outputs in §7 |
+| 1 | React/Vite/Tailwind SPA, Hono Worker, D1 migration, Firebase ID token verification, server-side user provisioning, protected routes, profile persistence, password change, security headers, rate limiting, unit + integration tests, deploy to Workers Free, CPU measurement | `src/`, `migrations/0001_init.sql`, `wrangler.jsonc`, `tests/`; command outputs in §7 |
 
 ## 3. Current work
 
-Phase 1 verification follow-ups: obtain Firebase Spark project credentials from the owner, deploy to a real Workers Free instance, measure sign-in/token-verification CPU time via `wrangler tail` (§6.2), then obtain final approval to publish the repository and expose the public URL.
+Phase 1 final verification: the owner must add `study-with-elysia.elysiaa27.workers.dev` to Firebase Console → Authentication → Settings → Authorized domains; then real-user registration/login E2E on the deployed URL and final CPU confirmation with a valid Firebase ID token, followed by publishing the repository.
 
 ## 4. Technical decisions (§17 answers and architecture)
 
@@ -65,6 +65,13 @@ Phase 1 verification follow-ups: obtain Firebase Spark project credentials from 
 | Responsive | **Not tested** at 375/768/1440 px | Browser tool has no viewport resize; login page checked at 738 px with no console errors and no horizontal overflow (`scrollWidth 723 <= innerWidth 738`), visual screenshot reviewed |
 | Security | **Passed** (automated subset) | Unauthorized/invalid-token/unprovisioned access → 401; suspended user → 403; role escalation stripped by Zod; 404/429 envelopes; security headers verified on live local Worker |
 
+Production deployment (2026-12-30):
+- D1 `study-with-elysia` created (`f3bf540b-febf-4194-b279-7170d1ec3c2d`, APAC); `0001_init.sql` applied `--remote` (7 commands).
+- Four Firebase public identifiers uploaded as Worker secrets (`wrangler secret put`); none in `wrangler.jsonc` or client bundle.
+- `npx wrangler deploy` → `https://study-with-elysia.elysiaa27.workers.dev` (version `078c4244-3d51-4568-a3eb-12ccc05b27ad`).
+- Live smoke: `/api/health` 200, `/api/config` 200 with real Firebase config, `/api/me` 401 `UNAUTHENTICATED`, `/login` 200 with zero console errors.
+- **§6.2 CPU measurement on real Workers Free** (`wrangler tail --format json`, cold isolate): `POST /api/auth/session` with a valid-signature-format RS256 probe token (forces Google X.509 cert fetch + `importX509`/`exportJWK` conversion) → **7 ms, 8 ms, 8 ms CPU** (under the 10 ms Free limit); warm cached path → **0 ms CPU**; `GET /api/health` → **4 ms CPU**. Full verified-token + D1-write CPU still to be measured with a real user token.
+
 Additional executed checks:
 - `npm run typecheck` → passed (client + server strict TypeScript).
 - `npm run lint` → passed (ESLint 10, 0 errors/warnings).
@@ -74,9 +81,9 @@ Additional executed checks:
 
 ## 8. Known issues and risks
 
-1. **Firebase project credentials not yet supplied.** Until `FIREBASE_PROJECT_ID`, `FIREBASE_WEB_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_APP_ID` are set in `.dev.vars`/`wrangler.jsonc`, `/api/config` returns `firebase: null` and the UI shows a clear configuration-required state. No fake login is performed.
+1. **Firebase Authorized domains (action required):** `study-with-elysia.elysiaa27.workers.dev` has not yet been added to Firebase Console → Authentication → Settings → Authorized domains. Until added, login on the deployed URL will return `auth/unauthorized-domain`. Local `localhost` is authorized (verified: real Firebase Auth endpoint answered 400 `EMAIL_NOT_FOUND` for a non-existent probe account, no domain error).
 2. **Password reset by email is not enabled** until an approved email path exists (§17 #5); partial Phase 1 exit criterion.
-3. **§6.2 CPU measurement pending** on a real deployed Workers Free instance; local `wrangler dev` does not enforce the same CPU limit.
+3. **§6.2 cold-path CPU measured at 7–8 ms** on real Workers Free (limit 10 ms); full verified-token + D1-write measurement with a real user token is still pending.
 4. **100% free scaling limits:** public traffic beyond 100k Worker requests/day or D1 daily row caps will fail until an upgrade is explicitly approved. In-memory rate limiting is per-isolate; Cloudflare WAF rules are needed before scale.
 5. **Elysia AI unavailable by design** (§17 #7): deterministic fallback only; no paid credits consumed.
 6. **Compatibility date:** `2026-12-28` due to installed Wrangler 4.177.0; re-check on deploy.
@@ -84,4 +91,4 @@ Additional executed checks:
 
 ## 9. Next action
 
-Owner creates a Firebase Spark project with Email/Password enabled and provides the four public identifiers (plus Cloudflare D1 creation), so Phase 1 can be deployed on Workers Free, CPU measured, and end-to-end auth verified before publishing the repository.
+Owner adds `study-with-elysia.elysiaa27.workers.dev` to Firebase Authorized domains (one click in the Firebase console) → run real-user register/login E2E on the deployed URL → confirm full CPU with a valid Firebase ID token → publish the repository and move to Phase 2 (blocked on §17 #2 and #3).

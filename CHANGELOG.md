@@ -13,3 +13,4 @@
 - Added migration `migrations/0001_init.sql` (`users`, `user_profiles`, `auth_events`), `wrangler.jsonc`, `tsconfig*.json`, ESLint, Vitest.
 - Public Firebase Web identifiers are served by `GET /api/config`; removed the obsolete `.env.example` so no keys are placed in frontend env variables or bundles.
 - Verified via typecheck, ESLint, 19 Vitest tests (unit + integration), Vite build, `wrangler deploy --dry-run`, local D1 migration and local Wrangler HTTP smoke tests.
+- Deployed to Cloudflare Workers Free at `https://study-with-elysia.elysiaa27.workers.dev` with remote D1 migration and four Firebase public identifiers stored as Worker secrets. Measured real Workers Free CPU via `wrangler tail`: 7–8 ms on cold token-verification path (Google X.509 cert conversion), 0 ms warm, 4 ms health — all below the 10 ms Free limit. Added SVG favicon.

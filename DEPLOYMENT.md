@@ -26,11 +26,12 @@ Client build variables: **none**. Firebase's public Web config is returned by `G
 ## Procedures
 
 1. `npm ci && npm run typecheck && npm run lint && npm run test && npm run build`
-2. `npx wrangler d1 create study-with-elysia` → copy `database_id` into `wrangler.jsonc` (local copy only; do not commit real account IDs if undesired).
+2. `npx wrangler d1 create study-with-elysia` → copy `database_id` into `wrangler.jsonc` (a database ID is an account-specific identifier, not a secret; the current deployed ID is committed).
 3. `npx wrangler d1 migrations apply study-with-elysia --local` for local verification; `--remote` for the real D1 database.
 4. `npx wrangler deploy --dry-run` then `npx wrangler deploy`.
-5. Verify `/api/health`, `/api/config`, unauthenticated `/api/me` → `401`, and measure CPU time via `npx wrangler tail` during sign-in/token exchange (§6.2). Record measured CPU in `PROJECT_STATUS.md`.
-6. Backup/restore: D1 Time Travel (7 days on Free) via `npx wrangler d1 time-travel restore` — verify before public launch (Phase 9).
+5. Add the resulting `https://<worker>.<subdomain>.workers.dev` URL to Firebase Console → Authentication → Settings → Authorized domains.
+6. Verify `/api/health`, `/api/config`, unauthenticated `/api/me` → `401`, real sign-in, and measure CPU time via `npx wrangler tail` during sign-in/token exchange (§6.2). Record measured CPU in `PROJECT_STATUS.md`.
+7. Backup/restore: D1 Time Travel (7 days on Free) via `npx wrangler d1 time-travel restore` — verify before public launch (Phase 9).
 
 ## Free-tier limits to monitor
 
