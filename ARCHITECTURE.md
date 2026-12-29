@@ -1,0 +1,72 @@
+# ARCHITECTURE — Study with Elysia
+
+## 1. Principles
+
+1. Correctness and reliability > security and data integrity > performance > usability > educational effectiveness > visual quality > feature breadth (`AGENTS.md` §1).
+2. Server-side authority: all authorization, scoring, scheduling and due-date computation happen on the Worker; the client never sets ownership, roles or due dates.
+3. Typed contracts shared between client and server; validation at every boundary with Zod.
+4. No fabricated data, no fake buttons, no simulated AI.
+5. Cloudflare-compatible, zero-cost runtime within Workers Free + D1 Free limits.
+
+## 2. System shape
+
+```
+Browser (React 19 + TypeScript + Vite + Tailwind CSS 4)
+   |  HTTPS / Bearer Firebase ID token
+   v
+Cloudflare Workers (Hono 5, TypeScript)
+   |-- /api/*  -> Hono routes (auth middleware, Zod validation, rate limit, error envelope)
+   |              |-- jose: verify Firebase ID token (RS256, Google X.509 certs, cached)
+   |              |-- D1 (Drizzle ORM): users, profiles, sessions, audit/study data
+   |              `-- External adapters: email (abstract), AI (abstract, disabled by default)
+   `-- static assets -> Workers Static Assets (SPA fallback, run_worker_first = ["/api/*"])
+```
+
+Authentication decision (§17 #4): passwords are created, stored and verified by **Firebase Authentication (Spark)**, outside the Worker. The Worker only verifies Google-signed ID tokens using Web Crypto (`jose.importX509`), then maps `sub` to an application user row in D1. This keeps strong password hashing while staying within the 10 ms Workers Free CPU budget. Sign-up/sign-in CPU on a real Workers environment must still be measured and recorded before public deploy (§6.2).
+
+## 3. Repository layout
+
+```
+src/
+  shared/        # Shared TypeScript contracts and Zod schemas (client + server)
+  server/        # Hono app, routes, middleware, auth, db, adapters, config
+    db/          # Drizzle schema, migrations, client factory
+    middleware/  # auth, error envelope, security headers, rate limiting
+    auth/        # Firebase ID token verifier, session/user provisioning
+    adapters/    # email (disabled until configured), AI (deterministic fallback)
+  client/        # React SPA: pages, components, lib, styles, api client
+migrations/      # D1 SQL migrations (Wrangler)
+tests/           # Vitest unit and integration tests
+```
+
+## 4. Request and error contract
+
+Success: `{ "data": <payload> }`. Error: `{ "error": { "code": "STRING_CODE", "message": "Human-readable Vietnamese or neutral text", "details"?: [...] } }`. Internal errors never leak stack traces or secrets. See `API_DOCUMENTATION.md`.
+
+## 5. Security baseline
+
+- Authorization middleware resolves identity from a verified Firebase ID token and loads the user from D1; a valid token alone does not grant a role — roles are stored server-side.
+- Ownership checks on every private resource (`user_id` from server context, never from request body/query).
+- In-memory token-bucket rate limiting per IP for sensitive endpoints (login/register/token exchange, password change); Cloudflare-managed rules are documented for production.
+- Security headers on every response (CSP, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`); HSTS when served over HTTPS by Cloudflare.
+- Secrets exist only as Wrangler secrets / local `.dev.vars`; never in frontend env variables or bundles.
+
+## 6. Design system (§4)
+
+Tokens in `src/client/src/styles/tokens.css`:
+- `--bg`: `#FBF8F6` (warm off-white), `--surface`: `#FFFFFF`, `--surface-muted`: `#F5F0EE`
+- `--text`: `#2B2726` (dark charcoal), `--text-muted`: `#6F6663`
+- `--accent`: `#C97B8F` (muted pink), `--accent-hover`: `#B5677C`, `--accent-soft`: `#F8E8EC`
+- `--border`: `#E9E1DE`, `--success`: `#3E8E68`, `--warning`: `#B87B3B`, `--error`: `#B84C4C`
+- Radii: 12–16 px; restrained borders/shadows; no heavy gradients or animation.
+- Fonts: system stack with `"Noto Sans SC"`, `"PingFang SC"`, `"Microsoft YaHei"` fallbacks for Simplified Chinese and Vietnamese diacritics. `lang="vi"` on document; `lang="zh-Hans"` on Chinese content.
+
+## 7. Data and performance
+
+- D1 (SQLite) with Drizzle ORM; indexed search and paginated responses everywhere collections are returned. No full-table loads.
+- UTC ISO-8601 timestamps stored as text; day/streak calculations in the user's time zone once analytics are implemented (§3.11 proposal).
+- Static assets and Worker code-splitting via Vite; lazy-loaded routes; minimal dependencies.
+
+## 8. Phased delivery
+
+Phases 1–7 form the MVP (§17 #1). Each phase ships one verified vertical slice (UI → API → database → tests) before the next begins. Phase 8 is out of scope unless approved. Phase 9 covers audits, backup verification and public deployment verification.

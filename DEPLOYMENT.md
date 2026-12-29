@@ -1,0 +1,41 @@
+# DEPLOYMENT — Study with Elysia
+
+## Target (approved 2026-12-30, execute after Phase 1 verification)
+
+- Cloudflare **Workers Free** + **D1 Free** + **Workers Static Assets**.
+- Public URL on `*.workers.dev` first; custom domain later when owned (also required for a custom-domain transactional email sender).
+- Repository is approved to become **public**, but only after secrets scanning and verification that no `.dev.vars`, keys or service-account files are committed.
+
+## Prerequisites
+
+1. Cloudflare account with Workers Free and D1 access.
+2. Firebase project on the **Spark (no-cost)** plan with Email/Password sign-in enabled and authorized domains including the deployment host (`localhost` for dev, `<worker>.workers.dev` for production).
+3. Wrangler authenticated locally (`npx wrangler login`) or a `CLOUDFLARE_API_TOKEN` in CI with minimal required scopes.
+
+## Configuration
+
+`wrangler.jsonc` defines:
+- `name = "study-with-elysia"`, `compatibility_date = "2026-12-30"`
+- `main = "./src/server/index.ts"`
+- `assets = { directory: "./dist-client", binding: "ASSETS", not_found_handling: "single-page-application", run_worker_first: ["/api/*"] }`
+- `d1_databases = [{ binding = "DB", database_name = "study-with-elysia", database_id = "<replace-after-creation>" }]`
+- `vars = { FIREBASE_PROJECT_ID = "<your-firebase-project-id>" }` (non-secret)
+
+Worker secrets (set with `npx wrangler secret put <NAME>`, never committed):
+- None strictly required for Phase 1 token verification (Google public certs are fetched over HTTPS). Email provider API keys are added only when §17 #5 is resolved.
+
+Client build variables (`_env` / `.env.local`, git-ignored; Firebase web config is public by design, not a secret):
+- `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`
+
+## Procedures
+
+1. `npm ci && npm run typecheck && npm run lint && npm run test && npm run build`
+2. `npx wrangler d1 create study-with-elysia` → copy `database_id` into `wrangler.jsonc` (local copy only; do not commit real account IDs if undesired).
+3. `npx wrangler d1 migrations apply study-with-elysia --local` for local verification; `--remote` for the real D1 database.
+4. `npx wrangler deploy --dry-run` then `npx wrangler deploy`.
+5. Verify `/api/health`, `/api/config`, unauthenticated `/api/me` → `401`, and measure CPU time via `npx wrangler tail` during sign-in/token exchange (§6.2). Record measured CPU in `PROJECT_STATUS.md`.
+6. Backup/restore: D1 Time Travel (7 days on Free) via `npx wrangler d1 time-travel restore` — verify before public launch (Phase 9).
+
+## Free-tier limits to monitor
+
+Workers Free: 100,000 requests/day, 10 ms CPU/request, 50 subrequests/request. D1 Free: 5,000,000 rows read/day, 100,000 rows written/day, 500 MB per database, 5 GB account total; hard failures past daily caps since 2026-09-01. Any upgrade requires explicit owner approval (§14).
