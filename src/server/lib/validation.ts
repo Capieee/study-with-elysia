@@ -1,12 +1,12 @@
 import type { Context } from 'hono';
-import type { z } from 'zod';
+import type { Schema } from '../../shared/schemas';
 import { AppError } from './errors';
 
-export async function parseBody<T extends z.ZodTypeAny>(
+export async function parseBody<T>(
   c: Context,
-  schema: T,
+  schema: Schema<T>,
   allowEmpty = false,
-): Promise<z.infer<T>> {
+): Promise<T> {
   const text = await c.req.text();
   if (!text.trim()) {
     if (allowEmpty) return schema.parse({});

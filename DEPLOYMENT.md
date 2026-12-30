@@ -16,7 +16,7 @@
 
 `wrangler.jsonc` defines:
 - `name = "study-with-elysia"`, `compatibility_date = "2026-12-28"` (highest date supported by the installed Wrangler/workerd; re-check on deploy)
-- `main = "./src/server/index.ts"`
+- `main = "./src/server/index.ts"` (slim Worker: ~73 KiB / 19 KiB gzip, no runtime Zod or Drizzle)
 - `assets = { directory: "./dist-client", binding: "ASSETS", not_found_handling: "single-page-application", run_worker_first: ["/api/*"] }`
 - `d1_databases = [{ binding: "DB", database_name: "study-with-elysia", database_id = "<replace-after-creation>" }]`
 - No Firebase values in `vars`: Cloudflare forbids a var and a secret sharing the same name, so all four configuration names are provided as Worker **secrets** on deploy (`npx wrangler secret put <NAME>`) and via `.dev.vars` locally. Google's public certs are fetched over HTTPS; no other secrets are required in Phase 1. Email provider API keys are added only when §17 #5 is resolved.

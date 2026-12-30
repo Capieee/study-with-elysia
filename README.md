@@ -9,7 +9,7 @@ Online Mandarin (Simplified Chinese) learning platform for Vietnamese learners. 
 ## Stack
 
 - Frontend: React 19, TypeScript, Vite, Tailwind CSS 4, Firebase Auth Web SDK (client)
-- Backend: Cloudflare Workers, Hono 5, `jose` (Firebase ID token verification), Drizzle ORM + Cloudflare D1
+- Backend: Cloudflare Workers, Hono 5, native Web Crypto Firebase ID token verification, prepared SQL on Cloudflare D1 (~73 KiB Worker bundle)
 - Testing: Vitest, ESLint, strict TypeScript
 - Cost target: 100% free tiers (Workers Free, D1 Free, Firebase Auth Spark)
 

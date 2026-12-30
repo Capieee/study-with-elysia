@@ -4,7 +4,7 @@
 
 1. Correctness and reliability > security and data integrity > performance > usability > educational effectiveness > visual quality > feature breadth (`AGENTS.md` §1).
 2. Server-side authority: all authorization, scoring, scheduling and due-date computation happen on the Worker; the client never sets ownership, roles or due dates.
-3. Typed contracts shared between client and server; validation at every boundary with Zod.
+3. Typed contracts shared between client and server; dependency-free shared validators at every boundary (keeps Workers cold-start CPU low).
 4. No fabricated data, no fake buttons, no simulated AI.
 5. Cloudflare-compatible, zero-cost runtime within Workers Free + D1 Free limits.
 
@@ -15,15 +15,15 @@ Browser (React 19 + TypeScript + Vite + Tailwind CSS 4; no bundled keys)
    |  GET /api/config -> public Firebase Web identifiers
    |  HTTPS / Bearer Firebase ID token
    v
-Cloudflare Workers (Hono 5, TypeScript)
-   |-- /api/*  -> Hono routes (auth middleware, Zod validation, rate limit, error envelope)
-   |              |-- jose: verify Firebase ID token (RS256, Google X.509 certs, cached)
-   |              |-- D1 (Drizzle ORM): users, profiles, sessions, audit/study data
+Cloudflare Workers (Hono 5, TypeScript, ~73 KiB bundle / 19 KiB gzip)
+   |-- /api/*  -> Hono routes (auth middleware, shared lightweight validators, rate limit, error envelope)
+   |              |-- Web Crypto: verify Firebase ID token (RS256, Google X.509-derived JWKs cached in D1 + CryptoKey in isolate)
+   |              |-- D1 (prepared SQL): users, profiles, auth events, cached public keys
    |              `-- External adapters: email (abstract), AI (abstract, disabled by default)
    `-- static assets -> Workers Static Assets (SPA fallback, run_worker_first = ["/api/*"])
 ```
 
-Authentication decision (§17 #4): passwords are created, stored and verified by **Firebase Authentication (Spark)**, outside the Worker. The Worker only verifies Google-signed ID tokens using Web Crypto (JWKs converted from Google X.509 certs, cached in D1 `auth_key_cache`), then maps `sub` to an application user row in D1. This keeps strong password hashing while avoiding CPU-heavy JS crypto on the hot path. **Measured §6.2 reality:** token verification still intermittently uses 9–23 ms CPU on Workers Free (limit 10 ms); see `PROJECT_STATUS.md` §7–8 for the owner decision required before scaling.
+Authentication decision (§17 #4): passwords are created, stored and verified by **Firebase Authentication (Spark)**, outside the Worker. The Worker only verifies Google-signed ID tokens using Web Crypto (JWKs converted from Google X.509 certs, cached in D1 `auth_key_cache`), then maps `sub` to an application user row in D1. This keeps strong password hashing while avoiding CPU-heavy JS crypto on the hot path. **Measured §6.2 reality:** after shrinking the Worker bundle from 1,037 KB to 73 KB, median CPU is 4–6 ms with occasional cold-isolate spikes of 10–16 ms (limit 10 ms). Owner accepted this residual risk on Workers Free (§17 #4); see `PROJECT_STATUS.md` §7–8.
 
 ## 3. Repository layout
 

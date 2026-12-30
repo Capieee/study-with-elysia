@@ -1,4 +1,4 @@
-import { ZodError } from 'zod';
+import { SchemaValidationError } from '../../shared/schemas';
 import type { ApiFailure, ApiSuccess } from '../../shared/contracts';
 
 export class AppError extends Error {
@@ -28,12 +28,9 @@ export function toErrorResponse(err: unknown): Response {
       { status: err.status },
     );
   }
-  if (err instanceof ZodError) {
+  if (err instanceof SchemaValidationError) {
     return Response.json(
-      failure('VALIDATION_ERROR', 'Dữ liệu không hợp lệ.', err.issues.map((issue) => ({
-        path: issue.path.join('.'),
-        message: issue.message,
-      }))),
+      failure('VALIDATION_ERROR', 'Dữ liệu không hợp lệ.', err.issues),
       { status: 400 },
     );
   }

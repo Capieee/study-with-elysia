@@ -17,17 +17,16 @@
     "db:migrate:local": "wrangler d1 migrations apply study-with-elysia --local"
   },
   "dependencies": {
-    "drizzle-orm": "^0.45.4",
     "firebase": "^13.5.1",
     "hono": "^5.0.6",
     "jose": "^6.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.8",
-    "zod": "^4.6.7"
+    "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261225.1",
+    "drizzle-orm": "^0.45.4",
     "@eslint/js": "^10.0.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^24.10.0",

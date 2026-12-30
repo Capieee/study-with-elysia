@@ -1,51 +1,50 @@
-import { z } from 'zod';
+import {
+  objectSchema,
+  optionalInt,
+  optionalLiteral,
+  optionalString,
+  requiredString,
+  type Schema,
+} from './schemas';
 
-export const userRoleSchema = z.enum(['student', 'admin']);
-export const userStatusSchema = z.enum(['active', 'suspended']);
+export type UserRole = 'student' | 'admin';
+export type UserStatus = 'active' | 'suspended';
 
-export const userSchema = z.object({
-  id: z.string().uuid(),
-  email: z.email(),
-  displayName: z.string().min(1).max(80).nullable(),
-  role: userRoleSchema,
-  status: userStatusSchema,
-  timezone: z.string().min(1).max(64),
-  createdAt: z.string().datetime(),
-});
+export interface User {
+  id: string;
+  email: string;
+  displayName: string | null;
+  role: UserRole;
+  status: UserStatus;
+  timezone: string;
+  createdAt: string;
+}
 
-export const profileSchema = z.object({
-  dailyGoalMinutes: z.number().int().min(5).max(240),
-  preferredHskVersion: z.string().max(32).nullable(),
-});
+export interface Profile {
+  dailyGoalMinutes: number;
+  preferredHskVersion: string | null;
+}
 
-export const sessionRequestSchema = z.object({
-  displayName: z.string().trim().min(1).max(80).optional(),
-});
+export interface PublicConfig {
+  firebase: {
+    apiKey: string;
+    authDomain: string;
+    projectId: string;
+    appId: string;
+  } | null;
+  emailResetEnabled: boolean;
+  aiAvailable: boolean;
+}
 
-export const profilePatchSchema = z.object({
-  displayName: z.string().trim().min(1).max(80).optional(),
-  dailyGoalMinutes: z.number().int().min(5).max(240).optional(),
-  timezone: z.string().trim().min(1).max(64).optional(),
-}).refine((value) => Object.keys(value).length > 0, {
-  message: 'At least one field is required.',
-});
+export interface SessionRequest {
+  displayName?: string;
+}
 
-export const publicConfigSchema = z.object({
-  firebase: z.object({
-    apiKey: z.string(),
-    authDomain: z.string(),
-    projectId: z.string(),
-    appId: z.string(),
-  }).nullable(),
-  emailResetEnabled: z.boolean(),
-  aiAvailable: z.boolean(),
-});
-
-export type User = z.infer<typeof userSchema>;
-export type Profile = z.infer<typeof profileSchema>;
-export type SessionRequest = z.infer<typeof sessionRequestSchema>;
-export type ProfilePatch = z.infer<typeof profilePatchSchema>;
-export type PublicConfig = z.infer<typeof publicConfigSchema>;
+export interface ProfilePatch {
+  displayName?: string;
+  dailyGoalMinutes?: number;
+  timezone?: string;
+}
 
 export interface ApiSuccess<T> {
   data: T;
@@ -65,3 +64,63 @@ export interface SessionPayload {
   user: User;
   profile: Profile;
 }
+
+export const sessionRequestSchema: Schema<SessionRequest> = objectSchema<SessionRequest>({
+  displayName: optionalString(true, 1, 80),
+});
+
+export const profilePatchSchema: Schema<ProfilePatch> = objectSchema<ProfilePatch>(
+  {
+    displayName: optionalString(true, 1, 80),
+    dailyGoalMinutes: optionalInt(5, 240),
+    timezone: optionalString(true, 1, 64),
+  },
+  {
+    refine(value, issues) {
+      if (Object.values(value).every((v) => v === undefined)) {
+        issues.push({ path: '', message: 'At least one field is required.' });
+      }
+    },
+  },
+);
+
+export const userSchema: Schema<User> = objectSchema<User>({
+  id: requiredString(36, 36),
+  email: requiredString(3, 254),
+  displayName: (value) => (typeof value === 'string' ? value : null),
+  role: (value, path, issues) => {
+    if (value !== 'student' && value !== 'admin') {
+      issues.push({ path, message: 'Expected student or admin.' });
+      return 'student';
+    }
+    return value;
+  },
+  status: (value, path, issues) => {
+    if (value !== 'active' && value !== 'suspended') {
+      issues.push({ path, message: 'Expected active or suspended.' });
+      return 'active';
+    }
+    return value;
+  },
+  timezone: requiredString(1, 64),
+  createdAt: requiredString(20, 40),
+});
+
+export const profileSchema: Schema<Profile> = objectSchema<Profile>({
+  dailyGoalMinutes: (value, path, issues) => {
+    if (typeof value !== 'number' || !Number.isInteger(value) || value < 5 || value > 240) {
+      issues.push({ path, message: 'Expected an integer between 5 and 240.' });
+      return 15;
+    }
+    return value;
+  },
+  preferredHskVersion: (value) => (typeof value === 'string' ? value : null),
+});
+
+export const publicConfigSchema: Schema<PublicConfig> = objectSchema<PublicConfig>({
+  firebase: (value) => (value === null ? null : (value as PublicConfig['firebase'])),
+  emailResetEnabled: (value) => value === true,
+  aiAvailable: (value) => value === true,
+});
+
+export const roleSchema = optionalLiteral<UserRole>(['student', 'admin']);

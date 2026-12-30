@@ -1,7 +1,7 @@
 # PROJECT_STATUS — Study with Elysia
 
 **Last updated:** 2026-12-30
-**Current phase:** Phase 0 — **completed**; Phase 1 — **functional, deployed and E2E-verified on Cloudflare Workers Free (`https://study-with-elysia.elysiaa27.workers.dev`), with a documented §6.2 CPU risk requiring an owner decision before scaling**.
+**Current phase:** Phase 0 — **completed**; Phase 1 — **functional, deployed, E2E-verified and optimized on Cloudflare Workers Free (`https://study-with-elysia.elysiaa27.workers.dev`); owner accepted residual §6.2 cold-start CPU risk**.
 **Official name:** Study with Elysia. UI language: Vietnamese. Learning language: Simplified Chinese (extensible to Traditional).
 
 ## 1. Audit result (Phase 0)
@@ -20,7 +20,7 @@
 
 ## 3. Current work
 
-Phase 1 risk resolution and owner decision on §6.2 (token verification CPU on Workers Free intermittently exceeds 10 ms), then public repo approval, then Phase 2.
+Phase 1 optimized and closed on Workers Free; remaining administrative item is flipping the local Git repository to a public remote (owner approved; `gh auth login` / remote URL needed). Then Phase 2 (blocked on §17 #2, #3).
 
 ## 4. Technical decisions (§17 answers and architecture)
 
@@ -35,7 +35,7 @@ Phase 1 risk resolution and owner decision on §6.2 (token verification CPU on W
 | §17 #7 | `[OPEN]` — AI provider and budget | Needed by Phase 7 | Owner requires 100% free and no paid API. `deterministicAssistant.available = false`; UI states Elysia is unavailable; no simulated replies. |
 | §17 #8 | `[OPEN]` — Account deletion and retention | Before public launch | Proposal: self-service deletion. |
 | Infra | Cloudflare Workers Free + D1 Free, `*.workers.dev` first; Firebase project `study-with-el` (Spark) | 2026-12-30 | `compatibility_date = 2026-12-28` (highest supported by installed Wrangler 4.177.0/workerd; `2026-12-30` failed local dev). Firebase Authorized domains: `localhost`, `study-with-elysia.elysiaa27.workers.dev`. |
-| Repo / deploy | Public repository and public deployment approved **in principle**, executed **after Phase 1 verification** | 2026-12-30 | Deployed on Workers Free; repository still private locally pending §6.2 decision. |
+| Repo / deploy | Public repository and public deployment approved; web is live, repo flip pending `gh auth login` / remote | 2026-12-30 | Owner chose (a) stay 100% free accepting residual §6.2 cold-start CPU spikes and asked for further optimization (done: 1,037 KB → 73 KB bundle). Web deployed on Workers Free; no GitHub remote configured yet. |
 
 ## 5. Verified external constraints (re-checked 2026-12-30)
 
@@ -58,7 +58,7 @@ Phase 1 risk resolution and owner decision on §6.2 (token verification CPU on W
 
 | Level | Status | Evidence |
 |---|---|---|
-| Unit | **Passed** | `npm run test` → 4 files, **21/21 tests passed** (firebaseVerifier 9, rateLimit 2, validation 3, API integration 7) |
+| Unit | **Passed** | `npm run test` → 5 files, **22/22 tests passed** (firebaseVerifier 9, rateLimit 2, validation 3, Web Crypto cost reference 1, API integration 7) |
 | Integration | **Passed** | `tests/integration/api.test.ts` (7 tests) + local & remote Wrangler smoke |
 | E2E | **Passed** | Real browser on `https://study-with-elysia.elysiaa27.workers.dev`: register `e2e-check-2@study-with-elysia.test` → Dashboard → set daily goal 30 → reload persisted → change password → logout → login with new password → Dashboard; earlier `e2e-check@study-with-elysia.test` exercised goal/password/logout/login. Zero console errors. |
 | Responsive | **Not tested** at 375/768/1440 px | Browser tool has no viewport resize; login checked at 738 px and 590 px with no horizontal overflow and zero console errors |
@@ -67,7 +67,7 @@ Phase 1 risk resolution and owner decision on §6.2 (token verification CPU on W
 Additional executed checks:
 - `npm run typecheck`, `npm run lint`, `npm run build`, `npm run check:worker` → **Passed**.
 - `npm run db:migrate:local` and `wrangler d1 migrations apply study-with-elysia --remote` → **Passed** (`0001_init.sql`, `0002_auth_key_cache.sql`).
-- `npx wrangler deploy` → **Passed** (version `08d54efe-4dc7-453f-a17d-c8c7721215a2`).
+- `npx wrangler deploy` → **Passed** (final version `fc17e11f-8220-4cff-9eda-3a6b1ad8ba60`; Worker bundle 73.62 KiB / 19.17 KiB gzip).
 - Live production smoke: `/api/health` 200, `/api/config` 200 with real Firebase config, `/api/me` 401 `UNAUTHENTICATED`, `/login` 200, `/register` 200, Firebase `accounts:signInWithPassword` reached successfully from deployed domain (no `unauthorized-domain`).
 
 **§6.2 CPU measurements on real Workers Free (`wrangler tail --format json`):**
@@ -80,17 +80,20 @@ Additional executed checks:
 | `PATCH /api/me/profile`, `POST /api/me/password-change` | 4–6 | Yes |
 | `POST /api/auth/session` with D1 key cache (`jose`) | 1–18 (8 probes: 15,17,8,11,18,9,1,18) | **Intermittently no** |
 | `POST /api/auth/session` with Web Crypto + D1 key cache | 1–23 (8 probes: 23,11,9,15,15,9,11,1) | **Intermittently no** |
+| `POST /api/auth/session` after slim Worker (73 KB, no runtime Zod/Drizzle, CryptoKey cache) — 12 probes | 5,9,5,7,5,18,6,7,7,6,6,0 | 11/12 yes, 1 spike 18 ms |
+| `POST /api/auth/session` final 10 probes | 6,10,13,16,11,5,5,4,0,5 | 7/10 yes, 3 spikes 10–16 ms |
+| `POST /api/auth/session` real E2E login (valid Firebase token, cold isolate) | 14 ms | **No** (single cold spike; login succeeded) |
 
 ## 8. Known issues and risks
 
-1. **§6.2 CPU risk (requires owner decision):** Firebase ID token verification on Workers Free intermittently measures 9–23 ms CPU (especially on cold/new isolates), above the 10 ms Free limit. Cloudflare did not reject the requests during testing (isolate flexibility), but this is **not a guaranteed allowance**. Reducing hashing strength is prohibited; the remaining options are: approve **Workers Paid ($5/month, 30 s default CPU)**, or move token verification to a free CPU-unrestricted layer (e.g. Firebase-verified session cookie validated in the browser + D1 session lookup, which changes the security model and needs approval). **No billing change has been made.**
+1. **§6.2 residual CPU risk (owner chose (a) accept, 2026-12-30):** after bundle optimization (1,037 KB → 73 KB, Web Crypto + D1 key cache + CryptoKey cache), typical CPU is 4–6 ms but cold-isolate spikes of 10–16 ms still occur, above the 10 ms Workers Free limit. Cloudflare did not reject requests during testing (isolate flexibility), but this is **not guaranteed at scale**. Hashing strength was never reduced; no billing change was made. If spikes cause user-visible failures later, the approved escalation path is Workers Paid ($5/month) or a redesigned session model (§14 approval needed).
 2. **Password reset by email is not enabled** until an approved email path exists (§17 #5); partial Phase 1 exit criterion.
 3. **100% free scaling limits:** public traffic beyond 100k Worker requests/day or D1 daily row caps will fail. In-memory rate limiting is per-isolate; Cloudflare WAF rules are needed before scale.
 4. **Elysia AI unavailable by design** (§17 #7): deterministic fallback only; no paid credits consumed.
 5. **Compatibility date:** `2026-12-28` due to installed Wrangler 4.177.0; re-check on deploy.
-6. **Repository visibility:** still private locally; public flip pending §6.2 decision.
+6. **Repository visibility:** still private locally with no GitHub remote configured (`gh auth status`: not logged in); public flip pending owner login/remote. The web application itself is already publicly reachable at the `workers.dev` URL.
 7. **Test accounts:** two clearly labelled accounts exist in Firebase Auth / D1 (`e2e-check@study-with-elysia.test`, `e2e-check-2@study-with-elysia.test`); delete manually in Firebase Console if unwanted.
 
 ## 9. Next action
 
-Owner decides on §6.2 CPU risk (accept Workers Free with the documented risk, or approve Workers Paid $5/month). Then flip repository to public, record the decision here, and start Phase 2 (requires §17 #2 and #3 answers).
+Owner runs `gh auth login` (or provides a public Git remote) to publish the repository; answer §17 #2 (HSK 2.0 vs 3.0) and #3 (licensed content source + reviewer) to start Phase 2.

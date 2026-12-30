@@ -1,6 +1,6 @@
 # DATABASE_SCHEMA — Study with Elysia
 
-Engine: Cloudflare D1 (SQLite), accessed via Drizzle ORM. All timestamps are UTC ISO-8601 text (`YYYY-MM-DDTHH:mm:ss.sssZ`). Foreign keys are enabled (`PRAGMA foreign_keys = ON` on connections where supported; enforced in application queries as well). Migration history is tracked in `d1_migrations` by Wrangler.
+Engine: Cloudflare D1 (SQLite), accessed via prepared SQL statements on the hot path; Drizzle schema definitions are kept for documentation/tooling. All timestamps are UTC ISO-8601 text (`YYYY-MM-DDTHH:mm:ss.sssZ`). Foreign keys are enabled (`PRAGMA foreign_keys = ON` on connections where supported; enforced in application queries as well). Migration history is tracked in `d1_migrations` by Wrangler.
 
 ## Migration 0001 — Foundation and authentication (Phase 1)
 

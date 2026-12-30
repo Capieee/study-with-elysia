@@ -4,7 +4,7 @@ import type { VerifiedFirebaseClaims } from './firebaseVerifier';
 export const GOOGLE_FIREBASE_CERTS_URL =
   'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com';
 
-interface RsaPublicJwk extends JsonWebKey {
+export interface RsaPublicJwk extends JsonWebKey {
   kid: string;
   kty: 'RSA';
   n: string;
@@ -56,6 +56,7 @@ export function createWebCryptoFirebaseVerifier(
 
   let cached: CachedKeys | null = null;
   let inFlight: Promise<CachedKeys> | null = null;
+  const keyCache = new Map<string, CryptoKey>();
 
   async function fetchRemoteKeys(): Promise<{ keys: RsaPublicJwk[]; maxAge: number }> {
     const response = await fetchImpl(certsUrl);
@@ -139,13 +140,17 @@ export function createWebCryptoFirebaseVerifier(
       const jwk = keys.find((k) => k.kid === header.kid);
       if (!jwk || !jwk.n || !jwk.e) return null;
 
-      const key = await crypto.subtle.importKey(
-        'jwk',
-        jwk,
-        { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
-        false,
-        ['verify'],
-      );
+      let key = keyCache.get(header.kid);
+      if (!key) {
+        key = await crypto.subtle.importKey(
+          'jwk',
+          jwk,
+          { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+          false,
+          ['verify'],
+        );
+        keyCache.set(header.kid, key);
+      }
       const valid = await crypto.subtle.verify(
         'RSASSA-PKCS1-v1_5',
         key,
