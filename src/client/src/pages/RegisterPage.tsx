@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router-dom';
 import { AuthLayout } from '../components/AuthLayout';
 import { Field, PasswordField } from '../components/Field';
 import { StateNotice } from '../components/StateNotice';
+import { SpinnerIcon } from '../components/Icons';
 import { UI_MESSAGES, useAuth } from '../context/AuthContext';
 import {
   validateDisplayName,
@@ -79,6 +80,7 @@ export function RegisterPage() {
           placeholder="ban@email.com"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
+          onBlur={() => setErrors((prev) => ({ ...prev, email: validateEmail(email) ?? undefined }))}
           error={errors.email}
           disabled={submitting || status === 'unconfigured'}
           required
@@ -91,6 +93,7 @@ export function RegisterPage() {
           hint="Nên dùng mật khẩu dài, không trùng với nơi khác."
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          onBlur={() => setErrors((prev) => ({ ...prev, password: validatePassword(password) ?? undefined }))}
           error={errors.password}
           disabled={submitting || status === 'unconfigured'}
           required
@@ -102,6 +105,10 @@ export function RegisterPage() {
           placeholder="Nhập lại mật khẩu"
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
+          onBlur={() => setErrors((prev) => ({
+            ...prev,
+            confirmPassword: confirmPassword !== password ? 'Mật khẩu xác nhận không khớp.' : undefined,
+          }))}
           error={errors.confirmPassword}
           disabled={submitting || status === 'unconfigured'}
           required
@@ -112,6 +119,7 @@ export function RegisterPage() {
           disabled={submitting || status === 'unconfigured'}
           aria-busy={submitting}
         >
+          {submitting && <SpinnerIcon />}
           {submitting ? 'Đang tạo tài khoản…' : 'Đăng ký'}
         </button>
       </form>

@@ -66,8 +66,8 @@ export function PasswordField({
           type="button"
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-xs font-medium"
-          style={{ color: 'var(--color-text-muted)' }}
+          className="absolute right-1 top-1/2 flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-md text-sm font-medium"
+          style={{ color: 'var(--color-accent-strong)' }}
         >
           {visible ? 'Ẩn' : 'Hiện'}
         </button>

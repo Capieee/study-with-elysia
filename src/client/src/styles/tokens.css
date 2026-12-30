@@ -5,12 +5,14 @@
   --color-text: #2B2726;
   --color-text-muted: #6F6663;
   --color-accent: #C97B8F;
-  --color-accent-hover: #B5677C;
+  /* WCAG AA 4.5:1+ with white text; used for buttons and accent text */
+  --color-accent-strong: #A8556E;
+  --color-accent-hover: #94445C;
   --color-accent-soft: #F8E8EC;
   --color-border: #E9E1DE;
-  --color-success: #3E8E68;
-  --color-warning: #B87B3B;
-  --color-error: #B84C4C;
+  --color-success: #2D6A4F;
+  --color-warning: #8A5A20;
+  --color-error: #A63C3C;
 
   --radius-card: 16px;
   --radius-control: 10px;

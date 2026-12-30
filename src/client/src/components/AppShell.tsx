@@ -2,10 +2,11 @@ import { useState, type ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Brand } from './Brand';
+import { HomeIcon, LogoutIcon, UserIcon } from './Icons';
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Tổng quan', end: true },
-  { to: '/account', label: 'Tài khoản', end: false },
+  { to: '/', label: 'Tổng quan', end: true, Icon: HomeIcon },
+  { to: '/account', label: 'Tài khoản', end: false, Icon: UserIcon },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -37,23 +38,24 @@ export function AppShell({ children }: { children: ReactNode }) {
             disabled={signingOut}
             className="btn-secondary lg:hidden"
           >
-            {signingOut ? 'Đang thoát…' : 'Thoát'}
+            {signingOut ? 'Đang thoát…' : <><LogoutIcon size={17} /> Thoát</>}
           </button>
         </div>
 
         <nav aria-label="Điều hướng chính" className="mt-4 flex gap-2 lg:mt-8 lg:flex-col">
-          {NAV_ITEMS.map((item) => (
+          {NAV_ITEMS.map(({ Icon, ...item }) => (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.end}
-              className="rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors"
+              className="flex min-h-11 items-center gap-3 rounded-xl px-3.5 text-sm font-medium transition-colors"
               style={({ isActive }) => ({
                 background: isActive ? 'var(--color-accent-soft)' : 'transparent',
-                color: isActive ? 'var(--color-accent-hover)' : 'var(--color-text)',
+                color: isActive ? 'var(--color-accent-strong)' : 'var(--color-text)',
               })}
             >
-              {item.label}
+              <Icon size={19} />
+              <span>{item.label}</span>
             </NavLink>
           ))}
         </nav>
@@ -71,7 +73,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             disabled={signingOut}
             className="btn-secondary w-full"
           >
-            {signingOut ? 'Đang thoát…' : 'Đăng xuất'}
+            {signingOut ? 'Đang thoát…' : <><LogoutIcon size={17} /> Đăng xuất</>}
           </button>
         </div>
       </aside>

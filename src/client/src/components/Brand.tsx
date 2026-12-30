@@ -8,7 +8,7 @@ export function Brand({ compact = false }: BrandProps) {
       <span
         aria-hidden="true"
         className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-lg font-semibold text-white"
-        style={{ background: 'var(--color-accent)' }}
+        style={{ background: 'var(--color-accent-strong)' }}
       >
         E
       </span>

@@ -54,7 +54,7 @@ Success: `{ "data": <payload> }`. Error: `{ "error": { "code": "STRING_CODE", "m
 
 ## 6. Design system (§4)
 
-Tokens in `src/client/src/styles/tokens.css`:
+Brand tokens from `AGENTS.md` §4 with a WCAG AA contrast-safe accent (`--color-accent-strong: #A8556E`, 5.01:1 on white) for buttons and accent text; decorative muted pink `#C97B8F` retained for soft highlights. UI UX guidance from `ui-ux-pro-max` applied for accessibility, touch targets, form feedback and responsive layout without overriding the §4 brand. Tokens in `src/client/src/styles/tokens.css`:
 - `--bg`: `#FBF8F6` (warm off-white), `--surface`: `#FFFFFF`, `--surface-muted`: `#F5F0EE`
 - `--text`: `#2B2726` (dark charcoal), `--text-muted`: `#6F6663`
 - `--accent`: `#C97B8F` (muted pink), `--accent-hover`: `#B5677C`, `--accent-soft`: `#F8E8EC`

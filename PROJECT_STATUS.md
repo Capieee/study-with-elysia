@@ -1,7 +1,7 @@
 # PROJECT_STATUS — Study with Elysia
 
 **Last updated:** 2026-12-30
-**Current phase:** Phase 0 — **completed**; Phase 1 — **functional, deployed, E2E-verified and optimized on Cloudflare Workers Free (`https://study-with-elysia.elysiaa27.workers.dev`); owner accepted residual §6.2 cold-start CPU risk**.
+**Current phase:** Phase 0 — **completed**; Phase 1 — **completed, UI-polished with `ui-ux-pro-max`, deployed and E2E-verified on Cloudflare Workers Free (`https://study-with-elysia.elysiaa27.workers.dev`); repository public at `https://github.com/Capieee/study-with-elysia`**.
 **Official name:** Study with Elysia. UI language: Vietnamese. Learning language: Simplified Chinese (extensible to Traditional).
 
 ## 1. Audit result (Phase 0)
@@ -20,22 +20,23 @@
 
 ## 3. Current work
 
-Phase 1 optimized and closed on Workers Free; remaining administrative item is flipping the local Git repository to a public remote (owner approved; `gh auth login` / remote URL needed). Then Phase 2 (blocked on §17 #2, #3).
+Phase 1 completed including UI polish and public repository. Next: Phase 2 — HSK 3.0 content model, HSK 1 self-authored curriculum, CVDICT-based Chinese–Vietnamese dictionary (subject to license verification at source), and search/pagination.
 
 ## 4. Technical decisions (§17 answers and architecture)
 
 | # | Decision | Recorded | Notes |
 |---|---|---|---|
 | §17 #1 | **MVP = Phases 1–7** | 2026-12-30 | Owner chose full scope. Phase 5 uses user-provided subtitles only (§6.3); Phase 7 runs a deterministic fallback with no paid API (§3.12). |
-| §17 #2 | `[OPEN]` — HSK syllabus version (2.0 vs 3.0) | Needed by Phase 2 | Proposal: 3.0 (2025 syllabus) with explicit `syllabus_version` field on every HSK-tagged record. |
-| §17 #3 | `[OPEN]` — Content source, license, quality reviewer | Needed by Phase 2 | Evaluate CC-CEDICT/CVDICT (§6.4); verify license at source; start with HSK 1 only. |
+| §17 #2 | **HSK 3.0 + placement** | 2026-12-30 | Owner chose the option optimal for both experienced Chinese learners and complete beginners: HSK 3.0 (2025, 9 levels) with a placement assessment so advanced learners jump to the right level and beginners start at HSK 1. Every HSK-tagged record MUST store `syllabus_version = '3.0'`. |
+| §17 #3 | **CVDICT + self-authored HSK 1** | 2026-12-30 | Owner chose the most stable licensed option: CVDICT (Chinese–Vietnamese, reported CC BY-SA 4.0) for dictionary data after verifying license at source and adding attribution; lessons, grammar, exercises and HSK 1 curriculum self-authored with internal quality review. |
 | §17 #4 | **100% free; external free Auth provider** | 2026-12-30 | Owner confirmed keeping **Firebase Authentication (Spark)** after comparing alternatives (Supabase Free rejected: 7-day pause + 2 auth emails/hour to team addresses only; Clerk/Auth0/Logto require a custom domain for production email). 50,000 MAU email/password free, no inactivity pause, strong password hashing performed by Google outside the 10 ms Worker CPU budget. Public Firebase Web identifiers are served by `GET /api/config` from Worker secrets / `.dev.vars`, so the client bundle and Git repo contain **no keys**. §6.2 CPU measurement executed; see §8 risk #3. |
 | §17 #5 | **Keep $0; email reset enabled when a domain/provider is available** | 2026-12-30 | `EmailSender` abstraction returns `enabled: false`; `/api/config` reports `emailResetEnabled: false`; Forgot-password page shows a clear unavailable state and no fake form submission. In-session password change works via Firebase `reauthenticateWithCredential` + `updatePassword` + server audit event. |
 | §17 #6 | **Email verification NOT required at registration** | 2026-12-30 | Registration creates a session immediately after Firebase confirms the account and the Worker provisions the D1 user. |
 | §17 #7 | `[OPEN]` — AI provider and budget | Needed by Phase 7 | Owner requires 100% free and no paid API. `deterministicAssistant.available = false`; UI states Elysia is unavailable; no simulated replies. |
 | §17 #8 | `[OPEN]` — Account deletion and retention | Before public launch | Proposal: self-service deletion. |
 | Infra | Cloudflare Workers Free + D1 Free, `*.workers.dev` first; Firebase project `study-with-el` (Spark) | 2026-12-30 | `compatibility_date = 2026-12-28` (highest supported by installed Wrangler 4.177.0/workerd; `2026-12-30` failed local dev). Firebase Authorized domains: `localhost`, `study-with-elysia.elysiaa27.workers.dev`. |
-| Repo / deploy | Public repository and public deployment approved; web is live, repo flip pending `gh auth login` / remote | 2026-12-30 | Owner chose (a) stay 100% free accepting residual §6.2 cold-start CPU spikes and asked for further optimization (done: 1,037 KB → 73 KB bundle). Web deployed on Workers Free; no GitHub remote configured yet. |
+| Repo / deploy | **Public GitHub repo + public Workers URL** | 2026-12-30 | Owner chose (a) stay 100% free accepting residual §6.2 cold-start CPU spikes; requested further optimization (done: 1,037 KB → 73 KB bundle) and UI polish using `ui-ux-pro-max` while preserving §4 brand. Repo: `https://github.com/Capieee/study-with-elysia` (PUBLIC); web: `https://study-with-elysia.elysiaa27.workers.dev`. |
+| UI direction | Duolingo-inspired learning UX, **§4 brand wins** | 2026-12-30 | `ui-ux-pro-max` recommendations for accessibility, touch targets, inline validation, SVG icons and responsive layout applied; its Claymorphism/indigo palette was rejected as conflicting with `AGENTS.md` §4 (warm white, muted pink, calm minimalist). |
 
 ## 5. Verified external constraints (re-checked 2026-12-30)
 
@@ -61,13 +62,14 @@ Phase 1 optimized and closed on Workers Free; remaining administrative item is f
 | Unit | **Passed** | `npm run test` → 5 files, **22/22 tests passed** (firebaseVerifier 9, rateLimit 2, validation 3, Web Crypto cost reference 1, API integration 7) |
 | Integration | **Passed** | `tests/integration/api.test.ts` (7 tests) + local & remote Wrangler smoke |
 | E2E | **Passed** | Real browser on `https://study-with-elysia.elysiaa27.workers.dev`: register `e2e-check-2@study-with-elysia.test` → Dashboard → set daily goal 30 → reload persisted → change password → logout → login with new password → Dashboard; earlier `e2e-check@study-with-elysia.test` exercised goal/password/logout/login. Zero console errors. |
-| Responsive | **Not tested** at 375/768/1440 px | Browser tool has no viewport resize; login checked at 738 px and 590 px with no horizontal overflow and zero console errors |
+| Responsive | **Passed** | Verified via isolated iframes at 375 / 768 / 1440 px for both Login and Dashboard: `scrollWidth == innerWidth` (no horizontal overflow), button height 48.1 px, input height 46.1 px (≥44 px touch target), zero console errors. Login and Dashboard screenshots reviewed visually. |
 | Security | **Passed** (automated subset) | 401/403/404/429, role escalation stripped by Zod, security headers on live Worker, no credentials in client bundle, remote D1 rows verified (`role=student`, `status=active`) |
 
 Additional executed checks:
 - `npm run typecheck`, `npm run lint`, `npm run build`, `npm run check:worker` → **Passed**.
 - `npm run db:migrate:local` and `wrangler d1 migrations apply study-with-elysia --remote` → **Passed** (`0001_init.sql`, `0002_auth_key_cache.sql`).
-- `npx wrangler deploy` → **Passed** (final version `fc17e11f-8220-4cff-9eda-3a6b1ad8ba60`; Worker bundle 73.62 KiB / 19.17 KiB gzip).
+- `npx wrangler deploy` → **Passed** (final version `85c21f38-3309-4bc4-bf41-63de1ad1ff70`; Worker bundle 73.62 KiB / 19.17 KiB gzip).
+- Public repository created and pushed: `https://github.com/Capieee/study-with-elysia` (`visibility: PUBLIC`, branch `main`).
 - Live production smoke: `/api/health` 200, `/api/config` 200 with real Firebase config, `/api/me` 401 `UNAUTHENTICATED`, `/login` 200, `/register` 200, Firebase `accounts:signInWithPassword` reached successfully from deployed domain (no `unauthorized-domain`).
 
 **§6.2 CPU measurements on real Workers Free (`wrangler tail --format json`):**
@@ -91,9 +93,8 @@ Additional executed checks:
 3. **100% free scaling limits:** public traffic beyond 100k Worker requests/day or D1 daily row caps will fail. In-memory rate limiting is per-isolate; Cloudflare WAF rules are needed before scale.
 4. **Elysia AI unavailable by design** (§17 #7): deterministic fallback only; no paid credits consumed.
 5. **Compatibility date:** `2026-12-28` due to installed Wrangler 4.177.0; re-check on deploy.
-6. **Repository visibility:** still private locally with no GitHub remote configured (`gh auth status`: not logged in); public flip pending owner login/remote. The web application itself is already publicly reachable at the `workers.dev` URL.
-7. **Test accounts:** two clearly labelled accounts exist in Firebase Auth / D1 (`e2e-check@study-with-elysia.test`, `e2e-check-2@study-with-elysia.test`); delete manually in Firebase Console if unwanted.
+6. **Test accounts:** two clearly labelled accounts exist in Firebase Auth / D1 (`e2e-check@study-with-elysia.test`, `e2e-check-2@study-with-elysia.test`); delete manually in Firebase Console if unwanted.
 
 ## 9. Next action
 
-Owner runs `gh auth login` (or provides a public Git remote) to publish the repository; answer §17 #2 (HSK 2.0 vs 3.0) and #3 (licensed content source + reviewer) to start Phase 2.
+Start Phase 2: add `syllabus_version` content model, HSK 3.0 level/unit/lesson structure, HSK 1 self-authored curriculum, CVDICT-based dictionary import after verifying CC BY-SA 4.0 at source, indexed/paginated search, and admin-only content writes.

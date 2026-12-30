@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router-dom';
 import { AuthLayout } from '../components/AuthLayout';
 import { Field, PasswordField } from '../components/Field';
 import { StateNotice } from '../components/StateNotice';
+import { SpinnerIcon } from '../components/Icons';
 import { UI_MESSAGES, useAuth } from '../context/AuthContext';
 import { validateEmail, validatePassword } from '../lib/formValidation';
 
@@ -60,6 +61,7 @@ export function LoginPage() {
           placeholder="ban@email.com"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
+          onBlur={() => setErrors((prev) => ({ ...prev, email: validateEmail(email) ?? undefined }))}
           error={errors.email}
           disabled={submitting || status === 'unconfigured'}
           required
@@ -71,6 +73,7 @@ export function LoginPage() {
           placeholder="Nhập mật khẩu"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          onBlur={() => setErrors((prev) => ({ ...prev, password: validatePassword(password) ?? undefined }))}
           error={errors.password}
           disabled={submitting || status === 'unconfigured'}
           required
@@ -81,6 +84,7 @@ export function LoginPage() {
           disabled={submitting || status === 'unconfigured'}
           aria-busy={submitting}
         >
+          {submitting && <SpinnerIcon />}
           {submitting ? 'Đang đăng nhập…' : 'Đăng nhập'}
         </button>
       </form>

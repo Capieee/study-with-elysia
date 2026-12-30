@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { AppShell } from '../components/AppShell';
 import { Field, PasswordField } from '../components/Field';
 import { StateNotice } from '../components/StateNotice';
+import { LockIcon, SpinnerIcon, UserIcon } from '../components/Icons';
 import { useAuth } from '../context/AuthContext';
 import {
   validateDisplayName,
@@ -102,7 +103,9 @@ export function AccountPage() {
       </header>
 
       <section className="card p-5 sm:p-6">
-        <h2 className="text-base font-semibold">Thông tin hồ sơ</h2>
+        <h2 className="flex items-center gap-2.5 text-base font-semibold">
+          <UserIcon size={19} /> Thông tin hồ sơ
+        </h2>
         <p className="mt-1 text-sm" style={{ color: 'var(--color-text-muted)' }}>
           Email: {session.user.email} · Vai trò: {session.user.role}
         </p>
@@ -149,6 +152,7 @@ export function AccountPage() {
             </div>
           </div>
           <button type="submit" className="btn-primary sm:w-auto sm:min-w-40" disabled={savingProfile}>
+            {savingProfile && <SpinnerIcon />}
             {savingProfile ? 'Đang lưu…' : 'Lưu thay đổi'}
           </button>
           {profileFeedback && (
@@ -158,7 +162,9 @@ export function AccountPage() {
       </section>
 
       <section className="card mt-6 p-5 sm:p-6">
-        <h2 className="text-base font-semibold">Đổi mật khẩu</h2>
+        <h2 className="flex items-center gap-2.5 text-base font-semibold">
+          <LockIcon size={19} /> Đổi mật khẩu
+        </h2>
         <p className="mt-1 text-sm" style={{ color: 'var(--color-text-muted)' }}>
           Mật khẩu được xác thực và cập nhật bởi Firebase Authentication.
         </p>
@@ -169,6 +175,10 @@ export function AccountPage() {
             autoComplete="current-password"
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
+            onBlur={() => setPasswordErrors((prev) => ({
+              ...prev,
+              currentPassword: currentPassword ? undefined : 'Vui lòng nhập mật khẩu hiện tại.',
+            }))}
             error={passwordErrors.currentPassword}
             disabled={savingPassword}
             required
@@ -179,6 +189,10 @@ export function AccountPage() {
             autoComplete="new-password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
+            onBlur={() => setPasswordErrors((prev) => ({
+              ...prev,
+              newPassword: validatePassword(newPassword, 'Mật khẩu mới') ?? undefined,
+            }))}
             error={passwordErrors.newPassword}
             disabled={savingPassword}
             required
@@ -189,11 +203,16 @@ export function AccountPage() {
             autoComplete="new-password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
+            onBlur={() => setPasswordErrors((prev) => ({
+              ...prev,
+              confirmPassword: confirmPassword !== newPassword ? 'Mật khẩu xác nhận không khớp.' : undefined,
+            }))}
             error={passwordErrors.confirmPassword}
             disabled={savingPassword}
             required
           />
           <button type="submit" className="btn-primary sm:w-auto sm:min-w-40" disabled={savingPassword}>
+            {savingPassword && <SpinnerIcon />}
             {savingPassword ? 'Đang cập nhật…' : 'Cập nhật mật khẩu'}
           </button>
           {passwordFeedback && (
