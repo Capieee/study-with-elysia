@@ -43,5 +43,12 @@ export const authEvents = sqliteTable(
   ],
 );
 
+export const authKeyCache = sqliteTable('auth_key_cache', {
+  id: integer('id').primaryKey(),
+  keysJson: text('keys_json').notNull(),
+  expiresAt: integer('expires_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
 export type UserRow = typeof users.$inferSelect;
 export type ProfileRow = typeof userProfiles.$inferSelect;

@@ -90,6 +90,16 @@ export class MemoryUserRepository implements UserRepository {
     });
   }
 
+  keyCache: { keysJson: string; expiresAt: number } | null = null;
+
+  async getAuthKeyCache(): Promise<{ keysJson: string; expiresAt: number } | null> {
+    return this.keyCache;
+  }
+
+  async setAuthKeyCache(keysJson: string, expiresAt: number): Promise<void> {
+    this.keyCache = { keysJson, expiresAt };
+  }
+
   setStatus(userId: string, status: 'active' | 'suspended'): void {
     const user = this.users.get(userId);
     if (user) this.users.set(userId, { ...user, status });

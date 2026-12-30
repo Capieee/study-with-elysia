@@ -23,7 +23,7 @@ Cloudflare Workers (Hono 5, TypeScript)
    `-- static assets -> Workers Static Assets (SPA fallback, run_worker_first = ["/api/*"])
 ```
 
-Authentication decision (§17 #4): passwords are created, stored and verified by **Firebase Authentication (Spark)**, outside the Worker. The Worker only verifies Google-signed ID tokens using Web Crypto (`jose.importX509`), then maps `sub` to an application user row in D1. This keeps strong password hashing while staying within the 10 ms Workers Free CPU budget. Sign-up/sign-in CPU on a real Workers environment must still be measured and recorded before public deploy (§6.2).
+Authentication decision (§17 #4): passwords are created, stored and verified by **Firebase Authentication (Spark)**, outside the Worker. The Worker only verifies Google-signed ID tokens using Web Crypto (JWKs converted from Google X.509 certs, cached in D1 `auth_key_cache`), then maps `sub` to an application user row in D1. This keeps strong password hashing while avoiding CPU-heavy JS crypto on the hot path. **Measured §6.2 reality:** token verification still intermittently uses 9–23 ms CPU on Workers Free (limit 10 ms); see `PROJECT_STATUS.md` §7–8 for the owner decision required before scaling.
 
 ## 3. Repository layout
 

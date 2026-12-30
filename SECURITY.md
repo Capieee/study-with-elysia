@@ -5,7 +5,7 @@
 | Threat | Control |
 |---|---|
 | Weak password hashing inside Workers Free CPU limit | Password hashing performed by Firebase Authentication (Spark), outside the 10 ms Worker budget; no custom or lowered KDF. §6.2 CPU measurement of Worker token verification + D1 writes still pending on real Workers. |
-| Forged / expired / cross-project tokens | `jose.jwtVerify` with Google X.509 public keys, `algorithms: ["RS256"]`, pinned `issuer = https://securetoken.google.com/<FIREBASE_PROJECT_ID>` and `audience = <FIREBASE_PROJECT_ID>`, `exp`, `sub`, `auth_time`; public keys cached only for their `Cache-Control` max-age. |
+| Forged / expired / cross-project tokens | Native Web Crypto `RSASSA-PKCS1-v1_5` verification with JWKs converted from Google X.509 public keys, `alg = RS256`, pinned `iss = https://securetoken.google.com/<FIREBASE_PROJECT_ID>`, `aud = <FIREBASE_PROJECT_ID>`, `exp`, `sub`, `auth_time`; public keys cached in D1 only for their `Cache-Control` max-age. |
 | Privilege escalation / IDOR | Role (`student` / `admin`) and account status loaded from D1 using the verified `firebase_uid`; never accepted from the client. All private queries scope by the server-resolved `user.id`. |
 | SQL injection | Drizzle ORM parameterized queries; no string-concatenated SQL for user input. |
 | XSS | React automatic escaping, no `dangerouslySetInnerHTML`; strict CSP on responses; user content treated as untrusted. |
@@ -18,7 +18,8 @@
 
 ## Known risks and outstanding work
 
-1. **In-memory rate limiting is per-isolate** and does not provide global enforcement on Workers Free. Add Cloudflare WAF rate-limit rules before public launch at scale.
+1. **§6.2 CPU exposure:** Firebase ID token verification intermittently measures 9–23 ms CPU on Workers Free (10 ms limit). Requests were not rejected in testing thanks to isolate flexibility, but this is not guaranteed; owner decision needed (accept risk or approve Workers Paid $5/month).
+2. **In-memory rate limiting is per-isolate** and does not provide global enforcement on Workers Free. Add Cloudflare WAF rate-limit rules before public launch at scale.
 2. **Public repository:** must enable secret scanning and never commit `.dev.vars`, service-account JSON or API keys.
 3. **Password reset unavailable** until an approved email path exists (§17 #5); no fabricated success responses.
 4. **External Auth dependency (Firebase):** availability and free-tier terms (50,000 MAU, no inactivity pause on Spark) must be re-verified before launch; account recovery depends on Google's service.

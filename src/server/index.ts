@@ -1,5 +1,5 @@
 import type { Hono } from 'hono';
-import { createFirebaseTokenVerifier } from './auth/firebaseVerifier';
+import { createWebCryptoFirebaseVerifier } from './auth/webCryptoFirebaseVerifier';
 import { createApp } from './app';
 import { createD1UserRepository } from './db/d1Repository';
 import { createAuthMiddleware } from './middleware/auth';
@@ -14,7 +14,13 @@ function getApp(env: Env): Hono<AppEnv> {
     return cachedApp.instance;
   }
   const repo = createD1UserRepository(env.DB);
-  const verifyToken = createFirebaseTokenVerifier({ projectId: env.FIREBASE_PROJECT_ID });
+  const verifyToken = createWebCryptoFirebaseVerifier({
+    projectId: env.FIREBASE_PROJECT_ID,
+    cache: {
+      load: () => repo.getAuthKeyCache(),
+      save: (keysJson, expiresAt) => repo.setAuthKeyCache(keysJson, expiresAt),
+    },
+  });
   const limiter = new TokenBucketLimiter({ capacity: 20, refillPerSecond: 0.5 });
   const authMiddleware = createAuthMiddleware(verifyToken, repo);
 

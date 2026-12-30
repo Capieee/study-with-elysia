@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
 import type { Profile, User } from '../../shared/contracts';
-import { authEvents, userProfiles, users, type ProfileRow, type UserRow } from './schema';
+import { authEvents, authKeyCache, userProfiles, users, type ProfileRow, type UserRow } from './schema';
 import type { AuthEventType, UserRepository } from './repository';
 
 function mapUser(row: UserRow): User {
@@ -24,7 +24,7 @@ function mapProfile(row: ProfileRow): Profile {
 }
 
 export function createD1UserRepository(d1: D1Database): UserRepository {
-  const db = drizzle(d1, { schema: { users, userProfiles, authEvents } });
+  const db = drizzle(d1, { schema: { users, userProfiles, authEvents, authKeyCache } });
 
   return {
     async findByFirebaseUid(uid: string): Promise<User | null> {
@@ -106,6 +106,24 @@ export function createD1UserRepository(d1: D1Database): UserRepository {
         eventType: input.eventType as AuthEventType,
         ipHash: input.ipHash,
         createdAt: input.createdAt,
+      }).run();
+    },
+
+    async getAuthKeyCache(): Promise<{ keysJson: string; expiresAt: number } | null> {
+      const rows = await db.select().from(authKeyCache).where(eq(authKeyCache.id, 1)).limit(1).all();
+      const row = rows[0];
+      return row ? { keysJson: row.keysJson, expiresAt: row.expiresAt } : null;
+    },
+
+    async setAuthKeyCache(keysJson, expiresAt): Promise<void> {
+      await db.insert(authKeyCache).values({
+        id: 1,
+        keysJson,
+        expiresAt,
+        updatedAt: new Date().toISOString(),
+      }).onConflictDoUpdate({
+        target: authKeyCache.id,
+        set: { keysJson, expiresAt, updatedAt: new Date().toISOString() },
       }).run();
     },
   };

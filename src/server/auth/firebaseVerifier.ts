@@ -19,11 +19,18 @@ export interface VerifiedFirebaseClaims {
 
 export type TokenVerifier = (token: string) => Promise<VerifiedFirebaseClaims | null>;
 
+export interface AuthKeyCache {
+  load(): Promise<{ keysJson: string; expiresAt: number } | null>;
+  save(keysJson: string, expiresAt: number): Promise<void>;
+}
+
 export interface FirebaseVerifierOptions {
   projectId: string;
   fetchImpl?: typeof fetch;
   now?: () => number;
   certsUrl?: string;
+  /** Optional shared cache (D1) so cold isolates skip X.509-to-JWK conversion CPU. */
+  cache?: AuthKeyCache;
   /** Injectable key loader for tests; production loads Google X.509 certificates. */
   loadKeys?: () => Promise<{ keys: JWK[]; maxAge: number }>;
 }
@@ -79,8 +86,31 @@ export function createFirebaseTokenVerifier(options: FirebaseVerifierOptions): T
     if (inFlight) return inFlight;
 
     inFlight = (async () => {
+      if (options.cache) {
+        try {
+          const stored = await options.cache.load();
+          if (stored && current < stored.expiresAt) {
+            const keys = JSON.parse(stored.keysJson) as JWK[];
+            if (Array.isArray(keys) && keys.length > 0) {
+              const result: CachedKeys = { keys, expiresAt: stored.expiresAt };
+              cached = result;
+              return result;
+            }
+          }
+        } catch {
+          // A corrupt or unavailable cache falls back to Google's public certs.
+        }
+      }
+
       const { keys, maxAge } = await (options.loadKeys ?? fetchRemoteKeys)();
       const result: CachedKeys = { keys, expiresAt: now() + maxAge };
+      if (options.cache) {
+        try {
+          await options.cache.save(JSON.stringify(keys), result.expiresAt);
+        } catch {
+          // Cache writes are best-effort; never fail authentication for them.
+        }
+      }
       cached = result;
       return result;
     })();

@@ -93,6 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const authRef = useRef<Auth | null>(null);
   const handledUidRef = useRef<string | null>(null);
+  const pendingRegisterRef = useRef(false);
   const mountedRef = useRef(true);
 
   const confirmSession = useCallback(async (
@@ -139,7 +140,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setStatus('unauthenticated');
             return;
           }
-          if (handledUidRef.current === user.uid) return;
+          if (handledUidRef.current === user.uid || pendingRegisterRef.current) return;
           try {
             await confirmSession(user);
           } catch (err) {
@@ -183,6 +184,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const auth = authRef.current;
     if (!auth) throw new Error(UI_MESSAGES.firebaseUnconfigured);
     setErrorMessage(null);
+    pendingRegisterRef.current = true;
     try {
       const credential = await createUserWithEmailAndPassword(auth, email.trim(), password);
       if (displayName?.trim()) {
@@ -196,6 +198,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (err) {
       setErrorMessage(friendlyAuthError(err));
       throw err;
+    } finally {
+      pendingRegisterRef.current = false;
     }
   }, [confirmSession]);
 

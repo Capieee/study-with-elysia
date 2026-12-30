@@ -27,6 +27,7 @@ Base path: `/api`. All responses are JSON with `Content-Type: application/json; 
 - **Registration, login, logout and in-session password change** are performed with the Firebase Authentication client SDK (`firebase/auth`) against Firebase Auth Spark; the client reauthenticates with the current password and calls `updatePassword` directly. The Worker never receives passwords. It verifies the resulting ID token and provisions/loads the application user in D1. This avoids executing password hashing inside the 10 ms Workers Free CPU budget (§6.2).
 - **Forgot/reset password by email** is not enabled until a verified sending domain or approved zero-domain email path is configured (§17 #5). `emailResetEnabled` is `false`; the UI displays a clear unavailable state rather than a fake success message.
 - **Access denial:** missing, malformed, expired or invalid tokens return `401 UNAUTHENTICATED`; a valid token for a suspended user returns `403 ACCOUNT_SUSPENDED`; role checks return `403 FORBIDDEN`.
+- **§6.2 note:** Workers Free token verification CPU intermittently exceeds the 10 ms budget (9–23 ms measured). See `PROJECT_STATUS.md` §7–8 before exposing public traffic.
 
 ## Planned endpoint groups (added per phase)
 

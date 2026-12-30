@@ -38,6 +38,18 @@ Indexes: `idx_users_firebase_uid` (unique), `idx_users_email` (unique), `idx_use
 
 Indexes: `idx_auth_events_user_created (user_id, created_at)`, `idx_auth_events_created (created_at)`.
 
+## Migration 0002 — Cached Firebase public keys (Phase 1 E2E hardening)
+
+### `auth_key_cache`
+| Column | Type | Constraints | Purpose |
+|---|---|---|---|
+| `id` | INTEGER | PRIMARY KEY CHECK (`id = 1`) | Singleton row |
+| `keys_json` | TEXT | NOT NULL | Converted RSA JWKs from Google's X.509 certs |
+| `expires_at` | INTEGER | NOT NULL | Unix seconds from Google's `Cache-Control: max-age` |
+| `updated_at` | TEXT | NOT NULL | UTC last write |
+
+Allows cold Workers isolates to skip X.509-to-JWK conversion. Measured CPU still intermittently exceeds 10 ms on Workers Free (see `PROJECT_STATUS.md` §7–8).
+
 ## Planned entities (created when their phase ships, not before)
 
 - Phase 2: `courses`, `course_levels`, `units`, `lessons`, `lesson_content`, `vocabulary`, `grammar`, `examples`, `favorites`, `search_history` — every HSK-tagged item MUST carry `syllabus_version`.

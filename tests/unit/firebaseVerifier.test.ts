@@ -91,4 +91,48 @@ describe('createFirebaseTokenVerifier', () => {
     expect(await verify(token)).not.toBeNull();
     expect(loadKeys).toHaveBeenCalledTimes(2);
   });
+
+  it('uses a valid shared key cache without fetching Google certificates', async () => {
+    const fixture = await createTestTokenFixture();
+    const clockRef = { value: 1000 };
+    const loadKeys = vi.fn(async () => ({ keys: [fixture.publicJwk], maxAge: 60 }));
+    const cache = {
+      keysJson: JSON.stringify([fixture.publicJwk]),
+      expiresAt: 1060,
+    };
+    const save = vi.fn(async () => {});
+    const verify = createFirebaseTokenVerifier({
+      projectId: TEST_PROJECT_ID,
+      now: () => clockRef.value,
+      loadKeys,
+      cache: {
+        load: async () => cache,
+        save,
+      },
+    });
+
+    const token = await fixture.signToken();
+    expect(await verify(token)).not.toBeNull();
+    expect(loadKeys).not.toHaveBeenCalled();
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it('falls back to fetching certificates when the shared cache is expired', async () => {
+    const fixture = await createTestTokenFixture();
+    const loadKeys = vi.fn(async () => ({ keys: [fixture.publicJwk], maxAge: 60 }));
+    const save = vi.fn(async (_keysJson: string, _expiresAt: number) => {});
+    const verify = createFirebaseTokenVerifier({
+      projectId: TEST_PROJECT_ID,
+      now: () => 2000,
+      loadKeys,
+      cache: {
+        load: async () => ({ keysJson: JSON.stringify([fixture.publicJwk]), expiresAt: 1000 }),
+        save,
+      },
+    });
+
+    expect(await verify(await fixture.signToken())).not.toBeNull();
+    expect(loadKeys).toHaveBeenCalledTimes(1);
+    expect(save).toHaveBeenCalledTimes(1);
+  });
 });

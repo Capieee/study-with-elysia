@@ -28,4 +28,6 @@ export interface UserRepository {
     ipHash: string | null;
     createdAt: string;
   }): Promise<void>;
+  getAuthKeyCache(): Promise<{ keysJson: string; expiresAt: number } | null>;
+  setAuthKeyCache(keysJson: string, expiresAt: number): Promise<void>;
 }
