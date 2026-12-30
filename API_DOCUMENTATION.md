@@ -29,6 +29,23 @@ Base path: `/api`. All responses are JSON with `Content-Type: application/json; 
 - **Access denial:** missing, malformed, expired or invalid tokens return `401 UNAUTHENTICATED`; a valid token for a suspended user returns `403 ACCOUNT_SUSPENDED`; role checks return `403 FORBIDDEN`.
 - **§6.2 note:** after bundle optimization, Workers Free token verification CPU is typically 4–6 ms with occasional cold-isolate spikes of 10–16 ms (above the 10 ms budget). Owner accepted this residual risk; see `PROJECT_STATUS.md` §7–8.
 
+## Endpoints (Phase 2 slice 1)
+
+All require a verified Bearer Firebase ID token. Collection responses are paginated: `{ items, total, page, limit }`.
+
+| Method | Path | Auth | Query / Body | Response `data` |
+|---|---|---|---|---|
+| `GET` | `/api/dictionary` | Bearer | `q`, `page`, `limit` (≤50), `hskLevel`, `source` | Paginated `VocabularyEntry` (search Chinese prefix, toneless/numbered Pinyin prefix, Vietnamese substring; records search history) |
+| `GET` | `/api/vocabulary` | Bearer | same as `/api/dictionary` | Paginated `VocabularyEntry` |
+| `GET` | `/api/vocabulary/:id` | Bearer | — | `VocabularyEntry` with `isFavorite` |
+| `POST` | `/api/vocabulary` | Bearer + **admin** | `createVocabularySchema` | `201` `VocabularyEntry`; `403 FORBIDDEN` for students |
+| `GET` | `/api/courses` | Bearer | — | Array of `CourseDetail` |
+| `GET` | `/api/courses/:slug` | Bearer | — | `CourseDetail` with levels/unit/lesson counts |
+| `GET` | `/api/favorites` | Bearer | `page`, `limit` | Paginated owned favorites |
+| `POST` | `/api/favorites/:entryId` | Bearer | — | `{ favorited: true }` (ownership scoped by session) |
+| `DELETE` | `/api/favorites/:entryId` | Bearer | — | `{ favorited: false }` |
+| `GET` | `/api/search-history` | Bearer | — | `{ items }` (owned history, latest 10) |
+
 ## Planned endpoint groups (added per phase)
 
-`/api/courses`, `/api/vocabulary`, `/api/grammar`, `/api/dictionary`, `/api/flashcards`, `/api/video`, `/api/exams`, `/api/mistakes`, `/api/analytics`, `/api/ai`. Each group follows the same response/error/pagination contract and enforces server-side ownership.
+`/api/grammar`, `/api/flashcards`, `/api/video`, `/api/exams`, `/api/mistakes`, `/api/analytics`, `/api/ai`. Each group follows the same response/error/pagination contract and enforces server-side ownership.

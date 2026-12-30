@@ -68,6 +68,10 @@ Brand tokens from `AGENTS.md` §4 with a WCAG AA contrast-safe accent (`--color-
 - UTC ISO-8601 timestamps stored as text; day/streak calculations in the user's time zone once analytics are implemented (§3.11 proposal).
 - Static assets and Worker code-splitting via Vite; lazy-loaded routes; minimal dependencies.
 
+### Groq free provider evaluation (2026-12-30, not activated)
+
+Official Groq docs (`console.groq.com/docs/rate-limits`, `/models`) confirm Free tier = **10 RPM / 100 RPD** organization-wide, 8K TPM / 200K TPD for `qwen/qwen3.8-27b`, `openai/gpt-oss-120b`, `openai/gpt-oss-20b` (131,072 context). `qwen/qwen3.8-27b` is the best fit for Mandarin explanation, `gpt-oss-20b` is fastest (~1000 tps). 100 RPD cannot support public multi-user traffic; if approved in Phase 7, Groq would be an optional provider behind the AI abstraction with server-side secret, rate limiting, explicit AI labelling and an honest quota-exhausted fallback. No key or API call has been activated.
+
 ## 8. Phased delivery
 
 Phases 1–7 form the MVP (§17 #1). Each phase ships one verified vertical slice (UI → API → database → tests) before the next begins. Phase 8 is out of scope unless approved. Phase 9 covers audits, backup verification and public deployment verification.

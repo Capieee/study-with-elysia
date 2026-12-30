@@ -6,6 +6,7 @@ import { registerHealthRoutes } from './routes/health';
 import { registerConfigRoutes } from './routes/config';
 import { registerAuthRoutes, type AuthRouteDependencies } from './routes/auth';
 import { registerMeRoutes, type MeRouteDependencies } from './routes/me';
+import { registerContentRoutes } from './routes/content';
 import type { AppEnv } from './types';
 
 export interface AppDependencies extends AuthRouteDependencies, MeRouteDependencies {
@@ -26,6 +27,16 @@ export function createApp(deps: AppDependencies): Hono<AppEnv> {
   app.use('/api/me', deps.authMiddleware);
   app.use('/api/me/*', deps.authMiddleware);
   registerMeRoutes(app, deps);
+
+  app.use('/api/dictionary', deps.authMiddleware);
+  app.use('/api/vocabulary', deps.authMiddleware);
+  app.use('/api/vocabulary/*', deps.authMiddleware);
+  app.use('/api/courses', deps.authMiddleware);
+  app.use('/api/courses/*', deps.authMiddleware);
+  app.use('/api/favorites', deps.authMiddleware);
+  app.use('/api/favorites/*', deps.authMiddleware);
+  app.use('/api/search-history', deps.authMiddleware);
+  registerContentRoutes(app);
 
   return app;
 }

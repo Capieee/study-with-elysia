@@ -4,7 +4,9 @@ import { Brand } from './components/Brand';
 import { StateNotice } from './components/StateNotice';
 import { UI_MESSAGES, useAuth } from './context/AuthContext';
 import { AccountPage } from './pages/AccountPage';
+import { CoursesPage } from './pages/CoursesPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { DictionaryPage } from './pages/DictionaryPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -50,6 +52,8 @@ export function App() {
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/" element={<RequireAuth><DashboardPage /></RequireAuth>} />
+      <Route path="/courses" element={<RequireAuth><CoursesPage /></RequireAuth>} />
+      <Route path="/dictionary" element={<RequireAuth><DictionaryPage /></RequireAuth>} />
       <Route path="/account" element={<RequireAuth><AccountPage /></RequireAuth>} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

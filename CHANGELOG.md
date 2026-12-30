@@ -19,3 +19,11 @@
 - Published repository publicly at `https://github.com/Capieee/study-with-elysia`.
 - Recorded §17 #2 (HSK 3.0 + placement) and #3 (CVDICT + self-authored HSK 1).
 - UI polish with `ui-ux-pro-max` while preserving `AGENTS.md` §4 brand: contrast-safe accent `#A8556E` (5.01:1 on white), 44–48 px touch targets, visible focus rings, `prefers-reduced-motion`, on-blur inline validation, loading spinners, inline SVG icons, honest HSK 3.0 9-level roadmap preview on Dashboard, responsive verified at 375/768/1440 px.
+
+## 2026-12-30 — Phase 2 slice 1
+
+- Verified CVDICT license at source (`ph0ngp/CVDICT`, CC BY-SA 4.0) and added `ATTRIBUTION.md` with share-alike notice and machine-translation quality caveat.
+- Added migrations `0003_content.sql` (courses, levels, units, lessons, vocabulary, grammar, favorites, search history; `syllabus_version` on HSK-tagged rows), `0004_seed_lexicon.sql` (65 self-authored + 1,500 CVDICT entries) and `0005_seed_expansion.sql` (359 beginner compounds incl. `你好`) → 1,882 lexicon entries.
+- Added indexed/paginated Chinese–Vietnamese dictionary API and UI with Han prefix, toneless/numbered Pinyin prefix and Vietnamese substring search, HSK/source filters, favorites, search history, detail panel, Courses page, and admin-only content writes.
+- Fixed mobile nav overflow at 375 px. Verified with typecheck, lint, 29 Vitest tests, build, production deploy and real browser E2E on dictionary/courses.
+- Evaluated Groq free models for Elysia AI (documented, not activated).

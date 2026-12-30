@@ -62,6 +62,10 @@ If Firebase variables are empty, the UI displays a clear configuration-required 
 
 See `DEPLOYMENT.md`. Deployment and making the repository public are approved in principle but occur only after Phase 1 verification on Workers Free.
 
+## Data attribution
+
+Starter dictionary data includes a curated subset of CVDICT by Phong Phan (CC BY-SA 4.0). See `ATTRIBUTION.md` for license, share-alike obligations and quality notes. Self-authored content is not labelled official HSK material.
+
 ## Documentation
 
 `AGENTS.md`, `PROJECT_STATUS.md`, `ARCHITECTURE.md`, `DATABASE_SCHEMA.md`, `API_DOCUMENTATION.md`, `SECURITY.md`, `TESTING.md`, `DEPLOYMENT.md`, `CHANGELOG.md`.

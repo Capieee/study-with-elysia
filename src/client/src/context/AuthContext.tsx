@@ -43,6 +43,7 @@ interface AuthContextValue {
   sendPasswordReset: (email: string) => Promise<void>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   updateProfileInfo: (patch: ProfilePatch) => Promise<void>;
+  getToken: () => Promise<string>;
   dismissError: () => void;
 }
 
@@ -253,6 +254,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(updated);
   }, []);
 
+  const getToken = useCallback(async (): Promise<string> => {
+    const user = authRef.current?.currentUser;
+    if (!user) throw new Error('Phiên đăng nhập không còn hiệu lực.');
+    return user.getIdToken();
+  }, []);
+
   const dismissError = useCallback(() => setErrorMessage(null), []);
 
   return (
@@ -268,6 +275,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         sendPasswordReset,
         changePassword,
         updateProfileInfo,
+        getToken,
         dismissError,
       }}
     >

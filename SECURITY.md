@@ -16,6 +16,9 @@
 | Error information disclosure | Centralized error envelope; unknown errors return `500 INTERNAL_ERROR` with no internals; logs never include credentials, tokens or secrets. |
 | Clickjacking / MIME sniffing / referrer leakage | `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, CSP. |
 
+| Content write authorization | `POST /api/vocabulary` uses `requireRole('admin')`; role read from D1 via verified `firebase_uid`, never from client. |
+| User data ownership | `user_favorites` and `search_history` are scoped by server-resolved `session.user.id`; like-wildcards in search input are escaped. |
+
 ## Known risks and outstanding work
 
 1. **§6.2 CPU exposure (owner accepted residual risk, 2026-12-30):** after shrinking the Worker bundle from 1,037 KB to 73 KB, Firebase ID token verification typically measures 4–6 ms CPU with occasional cold-isolate spikes of 10–16 ms on Workers Free (10 ms limit). No requests were rejected in testing thanks to isolate flexibility, but this is not guaranteed at scale.
@@ -26,3 +29,4 @@
 5. **§6.2 measurement:** Worker CPU time for token verification + D1 operations must be measured via `wrangler tail` on a real Workers Free deployment before public traffic.
 6. **User content, subtitles and AI output** must be treated as untrusted in later phases; CSP and output encoding will be tightened then.
 7. **Account deletion and retention** remain `[OPEN]` (§17 #8) and are required before public launch.
+8. **Dictionary search rate limiting:** `/api/dictionary` and `/api/vocabulary` are authenticated but not individually rate-limited yet; add per-user search limits or WAF rules before high traffic to protect D1 Free row-read quota.

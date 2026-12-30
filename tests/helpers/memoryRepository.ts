@@ -104,4 +104,9 @@ export class MemoryUserRepository implements UserRepository {
     const user = this.users.get(userId);
     if (user) this.users.set(userId, { ...user, status });
   }
+
+  setRole(userId: string, role: 'student' | 'admin'): void {
+    const user = this.users.get(userId);
+    if (user) this.users.set(userId, { ...user, role });
+  }
 }

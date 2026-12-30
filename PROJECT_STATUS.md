@@ -1,7 +1,7 @@
 # PROJECT_STATUS — Study with Elysia
 
 **Last updated:** 2026-12-30
-**Current phase:** Phase 0 — **completed**; Phase 1 — **completed, UI-polished with `ui-ux-pro-max`, deployed and E2E-verified on Cloudflare Workers Free (`https://study-with-elysia.elysiaa27.workers.dev`); repository public at `https://github.com/Capieee/study-with-elysia`**.
+**Current phase:** Phase 0 ✅ · Phase 1 ✅ · **Phase 2 (Learning content) — first vertical slice completed, deployed, E2E-verified**. Repository public at `https://github.com/Capieee/study-with-elysia`; web live at `https://study-with-elysia.elysiaa27.workers.dev`.
 **Official name:** Study with Elysia. UI language: Vietnamese. Learning language: Simplified Chinese (extensible to Traditional).
 
 ## 1. Audit result (Phase 0)
@@ -16,11 +16,12 @@
 | Phase | Milestone | Evidence |
 |---|---|---|
 | 0 | Repository audit, decision log, architecture/data/API/security/testing/deployment documentation, Git initialization | `ARCHITECTURE.md`, `DATABASE_SCHEMA.md`, `API_DOCUMENTATION.md`, `SECURITY.md`, `TESTING.md`, `DEPLOYMENT.md`, `README.md`, `.gitignore`, local commit `d25ddee` |
-| 1 | React/Vite/Tailwind SPA, Hono Worker, D1 migrations, Firebase ID token verification, server-side user provisioning, protected routes, profile persistence, password change, security headers, rate limiting, 21 unit/integration tests, deploy to Workers Free, E2E with real Firebase accounts, §6.2 CPU measurement | `src/`, `migrations/0001_init.sql`, `migrations/0002_auth_key_cache.sql`, `wrangler.jsonc`, `tests/`; command outputs in §7 |
+| 1 | React/Vite/Tailwind SPA, Hono Worker, D1 migrations, Firebase ID token verification, server-side user provisioning, protected routes, profile persistence, password change, security headers, rate limiting, deploy to Workers Free, E2E with real Firebase accounts, §6.2 CPU measurement, UI polish, public repo | `src/`, `migrations/0001_init.sql`, `migrations/0002_auth_key_cache.sql`, `wrangler.jsonc`, `tests/`; command outputs in §7 |
+| 2 (slice 1) | Content schema with `syllabus_version`, 1,882 starter lexicon entries, indexed/paginated Chinese–Vietnamese dictionary with toneless/numbered Pinyin search, favorites, search history, HSK 3.0 9-level course shell, admin-only content writes, attribution | `migrations/0003_content.sql`, `0004_seed_lexicon.sql`, `0005_seed_expansion.sql`, `ATTRIBUTION.md`, `scripts/generate-seed.mjs`, `scripts/generate-expansion.mjs`, `src/server/db/contentRepository.ts`, `src/server/routes/content.ts`, `src/client/src/pages/DictionaryPage.tsx`, `CoursesPage.tsx` |
 
 ## 3. Current work
 
-Phase 1 completed including UI polish and public repository. Next: Phase 2 — HSK 3.0 content model, HSK 1 self-authored curriculum, CVDICT-based Chinese–Vietnamese dictionary (subject to license verification at source), and search/pagination.
+Phase 2 vertical slice 1 shipped: content schema (`syllabus_version` on HSK-tagged rows), 1,882 starter lexicon entries (65 self-authored with examples + 1,817 CVDICT CC BY-SA 4.0 subset), indexed/paginated Chinese–Vietnamese dictionary, HSK 3.0 9-level course shell, favorites and search history, admin-only content writes. Also evaluated Groq free models for a future Elysia provider (§17 #7, no API activated). Next slice: grammar entries + lesson content + placement assessment.
 
 ## 4. Technical decisions (§17 answers and architecture)
 
@@ -32,7 +33,7 @@ Phase 1 completed including UI polish and public repository. Next: Phase 2 — H
 | §17 #4 | **100% free; external free Auth provider** | 2026-12-30 | Owner confirmed keeping **Firebase Authentication (Spark)** after comparing alternatives (Supabase Free rejected: 7-day pause + 2 auth emails/hour to team addresses only; Clerk/Auth0/Logto require a custom domain for production email). 50,000 MAU email/password free, no inactivity pause, strong password hashing performed by Google outside the 10 ms Worker CPU budget. Public Firebase Web identifiers are served by `GET /api/config` from Worker secrets / `.dev.vars`, so the client bundle and Git repo contain **no keys**. §6.2 CPU measurement executed; see §8 risk #3. |
 | §17 #5 | **Keep $0; email reset enabled when a domain/provider is available** | 2026-12-30 | `EmailSender` abstraction returns `enabled: false`; `/api/config` reports `emailResetEnabled: false`; Forgot-password page shows a clear unavailable state and no fake form submission. In-session password change works via Firebase `reauthenticateWithCredential` + `updatePassword` + server audit event. |
 | §17 #6 | **Email verification NOT required at registration** | 2026-12-30 | Registration creates a session immediately after Firebase confirms the account and the Worker provisions the D1 user. |
-| §17 #7 | `[OPEN]` — AI provider and budget | Needed by Phase 7 | Owner requires 100% free and no paid API. `deterministicAssistant.available = false`; UI states Elysia is unavailable; no simulated replies. |
+| §17 #7 | `[OPEN]` — AI provider and budget (Groq free evaluated 2026-12-30, **not activated**) | Needed by Phase 7 | Owner asked to evaluate free Groq models. Official docs (`console.groq.com/docs/rate-limits`, `/models`, checked 2026-12-30) show Free plan = **10 RPM, 100 RPD** org-wide for `qwen/qwen3.8-27b`, `openai/gpt-oss-120b`, `openai/gpt-oss-20b` (8K TPM / 200K TPD; 131,072 context; Qwen strongest for Chinese, gpt-oss-20b fastest ~1000 tps). 100 RPD is too small for public multi-user traffic; suitable only as an optional assistant with clear quota-exhausted fallback. No Groq key obtained, no API called, no credits consumed; `deterministicAssistant.available = false` remains. Owner approval needed before activation in Phase 7. |
 | §17 #8 | `[OPEN]` — Account deletion and retention | Before public launch | Proposal: self-service deletion. |
 | Infra | Cloudflare Workers Free + D1 Free, `*.workers.dev` first; Firebase project `study-with-el` (Spark) | 2026-12-30 | `compatibility_date = 2026-12-28` (highest supported by installed Wrangler 4.177.0/workerd; `2026-12-30` failed local dev). Firebase Authorized domains: `localhost`, `study-with-elysia.elysiaa27.workers.dev`. |
 | Repo / deploy | **Public GitHub repo + public Workers URL** | 2026-12-30 | Owner chose (a) stay 100% free accepting residual §6.2 cold-start CPU spikes; requested further optimization (done: 1,037 KB → 73 KB bundle) and UI polish using `ui-ux-pro-max` while preserving §4 brand. Repo: `https://github.com/Capieee/study-with-elysia` (PUBLIC); web: `https://study-with-elysia.elysiaa27.workers.dev`. |
@@ -59,16 +60,17 @@ Phase 1 completed including UI polish and public repository. Next: Phase 2 — H
 
 | Level | Status | Evidence |
 |---|---|---|
-| Unit | **Passed** | `npm run test` → 5 files, **22/22 tests passed** (firebaseVerifier 9, rateLimit 2, validation 3, Web Crypto cost reference 1, API integration 7) |
-| Integration | **Passed** | `tests/integration/api.test.ts` (7 tests) + local & remote Wrangler smoke |
-| E2E | **Passed** | Real browser on `https://study-with-elysia.elysiaa27.workers.dev`: register `e2e-check-2@study-with-elysia.test` → Dashboard → set daily goal 30 → reload persisted → change password → logout → login with new password → Dashboard; earlier `e2e-check@study-with-elysia.test` exercised goal/password/logout/login. Zero console errors. |
-| Responsive | **Passed** | Verified via isolated iframes at 375 / 768 / 1440 px for both Login and Dashboard: `scrollWidth == innerWidth` (no horizontal overflow), button height 48.1 px, input height 46.1 px (≥44 px touch target), zero console errors. Login and Dashboard screenshots reviewed visually. |
-| Security | **Passed** (automated subset) | 401/403/404/429, role escalation stripped by Zod, security headers on live Worker, no credentials in client bundle, remote D1 rows verified (`role=student`, `status=active`) |
+| Unit | **Passed** | `npm run test` → 6 files, **29/29 tests passed** (firebaseVerifier 9, rateLimit 2, validation 3, Web Crypto cost reference 1, contentSearch 6, API integration 8) |
+| Integration | **Passed** | `tests/integration/api.test.ts` (8 tests incl. admin role enforcement) + local & remote D1 migrations 0001–0005 + live production API smoke |
+| E2E | **Passed** | Phase 1: register → Dashboard → persist goal → change password → logout → login. Phase 2: Dictionary loaded 1,882 entries; `ni3 hao3` → `你好`, `你` → `你`, `cảm ơn` → `谢谢`, detail panel, favorite toggle persisted, Courses page showed 9 HSK 3.0 levels. Zero console errors. |
+| Responsive | **Passed** | Verified via isolated iframes at 375 / 768 / 1440 px for Login, Dashboard, Dictionary and Courses: `scrollWidth < innerWidth` (no horizontal overflow after fixing mobile nav wrap), button 48.1 px, input 46.1 px, zero console errors. |
+| Security | **Passed** (automated subset) | 401/403/404/429, role escalation stripped by shared validator, `requireRole('admin')` denies students on content writes, ownership-scoped favorites/history, security headers on live Worker, no credentials in client bundle |
 
 Additional executed checks:
 - `npm run typecheck`, `npm run lint`, `npm run build`, `npm run check:worker` → **Passed**.
 - `npm run db:migrate:local` and `wrangler d1 migrations apply study-with-elysia --remote` → **Passed** (`0001_init.sql`, `0002_auth_key_cache.sql`).
-- `npx wrangler deploy` → **Passed** (final version `85c21f38-3309-4bc4-bf41-63de1ad1ff70`; Worker bundle 73.62 KiB / 19.17 KiB gzip).
+- `npx wrangler deploy` → **Passed** (final version `e1d87424-291c-4e14-8935-c2f367832841`; Worker bundle ~74 KiB / 19 KiB gzip).
+- `wrangler d1 migrations apply study-with-elysia --remote` → **Passed** for `0003_content.sql`, `0004_seed_lexicon.sql` (1,578 commands), `0005_seed_expansion.sql` (360 commands).
 - Public repository created and pushed: `https://github.com/Capieee/study-with-elysia` (`visibility: PUBLIC`, branch `main`).
 - Live production smoke: `/api/health` 200, `/api/config` 200 with real Firebase config, `/api/me` 401 `UNAUTHENTICATED`, `/login` 200, `/register` 200, Firebase `accounts:signInWithPassword` reached successfully from deployed domain (no `unauthorized-domain`).
 
@@ -97,4 +99,4 @@ Additional executed checks:
 
 ## 9. Next action
 
-Start Phase 2: add `syllabus_version` content model, HSK 3.0 level/unit/lesson structure, HSK 1 self-authored curriculum, CVDICT-based dictionary import after verifying CC BY-SA 4.0 at source, indexed/paginated search, and admin-only content writes.
+Phase 2 slice 2: grammar entries (structure, usage, examples, common mistakes, HSK 3.0 level), lesson content attached to HSK 1 unit/lesson, and the placement assessment that routes beginners vs experienced learners (§17 #2). Keep admin-only writes and indexed/paginated reads.

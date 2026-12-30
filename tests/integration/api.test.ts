@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { Hono } from 'hono';
 import { createApp } from '../../src/server/app';
-import { createAuthMiddleware } from '../../src/server/middleware/auth';
+import { createAuthMiddleware, requireRole } from '../../src/server/middleware/auth';
+import { failure } from '../../src/server/lib/errors';
 import { TokenBucketLimiter } from '../../src/server/middleware/rateLimit';
 import type { Env } from '../../src/server/env';
-import type { Hono } from 'hono';
 import type { AppEnv } from '../../src/server/types';
 import { MemoryUserRepository } from '../helpers/memoryRepository';
 import { createTestTokenFixture, TEST_PROJECT_ID, type TestTokenFixture } from '../helpers/tokenFixtures';
@@ -189,6 +190,32 @@ describe('Phase 1 API integration', () => {
     expect(second.headers.get('retry-after')).toBeTruthy();
     expect((await readJson<{ error: { code: string } }>(second)).error.code)
       .toBe('RATE_LIMITED');
+  });
+
+  it('enforces server-side admin role for content writes', async () => {
+    const created = await app.request('/api/auth/session', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${validToken}` },
+    }, env);
+    const userId = (await readJson<{ data: { user: { id: string } } }>(created)).data.user.id;
+
+    const guarded = new Hono<AppEnv>();
+    guarded.onError((_err, c) => c.json(failure('ERROR', 'error'), 500));
+    guarded.use('*', createAuthMiddleware(async () => ({ uid: 'uid-1' }), repo));
+    guarded.post('/api/admin-only', requireRole('admin'), (c) => c.json({ data: { ok: true } }));
+
+    const denied = await guarded.request('/api/admin-only', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${validToken}` },
+    }, env);
+    expect(denied.status).toBe(403);
+
+    repo.setRole(userId, 'admin');
+    const allowed = await guarded.request('/api/admin-only', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${validToken}` },
+    }, env);
+    expect(allowed.status).toBe(200);
   });
 
   it('records a password-change audit event without accepting credentials', async () => {
