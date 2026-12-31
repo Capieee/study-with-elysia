@@ -11,9 +11,9 @@ describe('Pinyin normalization', () => {
   });
 
   it('handles numbered and toneless pinyin queries', () => {
-    expect(normalizePinyinQuery('ni3 hao3')).toBe('ni hao');
-    expect(normalizePinyinQuery('ni hao')).toBe('ni hao');
-    expect(normalizePinyinQuery('zhong1 guo2')).toBe('zhong guo');
+    expect(normalizePinyinQuery('ni3 hao3')).toBe('nihao');
+    expect(normalizePinyinQuery('ni hao')).toBe('nihao');
+    expect(normalizePinyinQuery('zhong1 guo2')).toBe('zhongguo');
   });
 });
 
@@ -31,7 +31,7 @@ describe('buildSearchClause', () => {
     const { where, params } = buildSearchClause(query);
     expect(where).toContain('v.pinyin_plain LIKE');
     expect(where).toContain('v.vietnamese_meaning LIKE');
-    expect(params[0]).toBe('ni hao%');
+    expect(params[0]).toBe('nihao%');
   });
 
   it('escapes LIKE wildcards', () => {
@@ -41,10 +41,10 @@ describe('buildSearchClause', () => {
   });
 
   it('applies HSK level and source filters', () => {
-    const query = dictionaryQuerySchema.parse({ hskLevel: '1', source: 'self_authored' });
+    const query = dictionaryQuerySchema.parse({ hskLevel: '1', source: 'official_hsk3_syllabus' });
     const { where, params } = buildSearchClause(query);
     expect(where).toContain('v.hsk_level = ?');
     expect(where).toContain('v.source = ?');
-    expect(params).toEqual([1, 'self_authored']);
+    expect(params).toEqual([1, 'official_hsk3_syllabus']);
   });
 });

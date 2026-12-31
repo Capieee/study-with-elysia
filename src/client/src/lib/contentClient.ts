@@ -3,7 +3,6 @@ import type {
   Paginated,
   VocabularyEntry,
 } from '../../../shared/content';
-import type { PlacementQuestion, PlacementScore } from '../../../shared/placement';
 import { apiRequest } from './apiClient';
 
 export interface DictionaryParams {
@@ -11,7 +10,7 @@ export interface DictionaryParams {
   page?: number;
   limit?: number;
   hskLevel?: number;
-  source?: 'self_authored' | 'cvdict_starter';
+  source?: 'official_hsk3_syllabus' | 'cvdict_starter';
 }
 
 export function queryString(params: DictionaryParams): string {
@@ -101,15 +100,3 @@ export async function getLesson(id: string, token: string): Promise<{
   return apiRequest(`/lessons/${encodeURIComponent(id)}`, { token });
 }
 
-export async function getPlacementQuestions(token: string): Promise<PlacementQuestion[]> {
-  const data = await apiRequest<{ items: PlacementQuestion[] }>('/placement/questions', { token });
-  return data.items;
-}
-
-export async function submitPlacement(answers: number[], token: string): Promise<PlacementScore> {
-  return apiRequest<PlacementScore>('/placement/submit', { method: 'POST', token, body: { answers } });
-}
-
-export async function getLatestPlacement(token: string): Promise<PlacementScore | null> {
-  return apiRequest<PlacementScore | null>('/placement/latest', { token });
-}

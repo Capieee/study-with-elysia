@@ -14,9 +14,5 @@ export function normalizePinyin(input: string): string {
  * into the normalized plain form stored in `vocabulary.pinyin_plain`.
  */
 export function normalizePinyinQuery(input: string): string {
-  const cleaned = input.replace(/[uü]/g, 'u').toLowerCase();
-  const withoutNumbers = cleaned.replace(/[1-5]/g, '');
-  const toneless = normalizePinyin(withoutNumbers);
-  const numbered = normalizePinyin(cleaned.replace(/[1-5]/g, ' '));
-  return toneless || numbered;
+  return normalizePinyin(input.replace(/[uü]/g, 'u').replace(/[1-5]/g, ' ')).replace(/\s+/g, '');
 }

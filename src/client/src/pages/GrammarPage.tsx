@@ -63,7 +63,7 @@ export function GrammarPage() {
         <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Cấu trúc &amp; cách dùng</p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Ngữ pháp tiếng Trung</h1>
         <p className="mt-2 text-sm" style={{ color: 'var(--color-text-muted)' }}>
-          Giải thích tự biên theo lộ trình HSK 3.0, có công thức, ví dụ, lỗi thường gặp và so sánh.
+          Trích <strong>HSK 3.0 语法大纲</strong> chính thức (CLEC, 2025-11) theo từng cấp độ. Chưa có bản dịch và ví dụ tiếng Việt được kiểm duyệt nên không tự thêm.
         </p>
       </header>
 
@@ -168,7 +168,7 @@ export function GrammarPage() {
                 <div className="mt-4"><h3 className="text-sm font-semibold">So sánh</h3><p className="mt-1 text-sm">{selected.comparisonVi}</p></div>
               )}
               <p className="mt-4 text-xs" style={{ color: 'var(--color-text-muted)' }}>
-                Nội dung tự biên, chưa xác minh là giáo trình HSK chính thức.
+                Nguồn chính thức: HSK 3.0 考试大纲 · 语法大纲 (CLEC, 2025-11).
               </p>
             </div>
           ) : (

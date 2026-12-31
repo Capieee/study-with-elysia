@@ -75,6 +75,14 @@ Every HSK-tagged row carries `syllabus_version` (default `'3.0'`) and `source` +
 - `0006_grammar_lessons.sql`: additive columns on `grammar` (`pinyin`, `common_mistakes_vi`, `comparison_vi`); tables `grammar_examples`, `grammar_favorites`, `lesson_vocabulary`, `lesson_grammar`, `placement_attempts` (server-scored results).
 - `0007_seed_grammar_lessons.sql`: 10 self-authored grammar points + 20 examples + HSK 1 starter lesson links (65 vocabulary words, 4 grammar points).
 
+## Migrations 0008–0011 — Official HSK 3.0 content replacement
+
+`scripts/import-official-hsk3.py` parses CLEC's 406-page official `HSK 3.0 考试大纲` (2025-11). Migration 0011 inserts **10,937 unique official vocabulary entries** (`official_hsk3_final-v-*`, `is_official=1`, `syllabus_version='3.0'`, CVDICT Vietnamese glosses) and 0009 inserts 921 grammar outline entries. Earlier self-authored seeds and self-authored placement questions were removed. Migration 0008/0010 were intermediate corrective steps (partial parse and ID-collision cleanup) retained for migration history integrity.
+
+## Migration 0012 — Flashcards SRS
+
+`flashcard_decks`, `flashcards` (ease_factor, interval_days, repetitions, due_at — computed server-side), `review_logs` (every rating event, ownership checked). Scheduler: SM-2 variant (`src/server/srs/scheduler.ts`), unit-tested.
+
 ## Planned entities (created when their phase ships, not before)
 - Phase 3: `study_sessions`, `learning_progress`, `daily_goals`, `user_streaks`.
 - Phase 4: `flashcard_decks`, `flashcards`, `review_logs` (every review event persisted; due date computed server-side).

@@ -1,11 +1,6 @@
 import type { Hono } from 'hono';
 import { dictionaryQuerySchema } from '../../shared/content';
 import { objectSchema, requiredString, optionalInt } from '../../shared/schemas';
-import {
-  placementSubmitSchema,
-  publicPlacementQuestions,
-  scorePlacement,
-} from '../../shared/placement';
 import { AppError, success } from '../lib/errors';
 import { requireRole } from '../middleware/auth';
 import type { AppEnv } from '../types';
@@ -161,32 +156,4 @@ export function registerLearningRoutes(app: Hono<AppEnv>): void {
     }));
   });
 
-  app.get('/api/placement/questions', (c) => c.json(success({ items: publicPlacementQuestions() })));
-
-  app.post('/api/placement/submit', async (c) => {
-    const { answers } = placementSubmitSchema.parse(await c.req.json());
-    const score = scorePlacement(answers);
-    await c.env.DB.prepare(
-      `INSERT INTO placement_attempts (id, user_id, recommended_level, correct_count, total_questions, answers_json, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    ).bind(crypto.randomUUID(), c.get('session').user.id, score.recommendedLevel,
-      score.correctCount, score.totalQuestions, JSON.stringify(answers), score.createdAt).run();
-    return c.json(success(score), 201);
-  });
-
-  app.get('/api/placement/latest', async (c) => {
-    const row = await c.env.DB.prepare(
-      `SELECT recommended_level, correct_count, total_questions, created_at
-       FROM placement_attempts WHERE user_id = ? ORDER BY created_at DESC LIMIT 1`,
-    ).bind(c.get('session').user.id).first<{
-      recommended_level: number; correct_count: number; total_questions: number; created_at: string;
-    }>();
-    return c.json(success(row ? {
-      recommendedLevel: row.recommended_level,
-      correctCount: row.correct_count,
-      totalQuestions: row.total_questions,
-      disclaimer: 'Kết quả tự đánh giá sơ bộ (tự biên), không phải đề thi HSK chính thức; chưa phủ HSK 7–9.',
-      createdAt: row.created_at,
-    } : null));
-  });
 }

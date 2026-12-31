@@ -62,9 +62,9 @@ export function CoursesPage() {
       {course && (
         <>
           <StateNotice tone="info">
-            Lộ trình tự biên theo cấu trúc HSK 3.0 (2025), chưa phải danh sách từ/đề thi chính thức
-            đã xác minh. Bài kiểm tra xếp lớp sẽ mở khi đủ nội dung; hiện bạn có thể tra cứu 65 từ
-            tự biên và 1.500 mục từ điển mẫu.
+            Từ vựng và ngữ pháp trực tiếp từ <strong>HSK 3.0 考试大纲</strong> chính thức (CLEC,
+            2025-11), nghĩa tiếng Việt đối chiếu CVDICT (CC BY-SA 4.0). Bài học/video/đề thi chính
+            thức sẽ bổ sung từ tài liệu công bố của chinesetest.cn — không tự soạn nội dung dạy.
           </StateNotice>
 
           <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -97,7 +97,7 @@ export function CoursesPage() {
               <p className="text-xs font-medium uppercase tracking-wide" style={{ color: 'var(--color-text-muted)' }}>
                 {lesson.titleVi} · {lesson.vocabulary.length} từ · {lesson.grammar.length} điểm ngữ pháp
               </p>
-              <h2 className="mt-1 text-lg font-semibold">Bài mẫu HSK 1 (nháp)</h2>
+              <h2 className="mt-1 text-lg font-semibold">Từ vựng HSK 1 chính thức</h2>
               <ul className="mt-3 list-inside list-disc space-y-1 text-sm" style={{ color: 'var(--color-text-muted)' }}>
                 {lesson.objectives.map((o) => <li key={o}>{o}</li>)}
               </ul>
@@ -122,7 +122,7 @@ export function CoursesPage() {
               <div>
                 <p className="text-sm font-semibold">Bắt đầu với từ vựng mẫu</p>
                 <p className="mt-0.5 text-sm" style={{ color: 'var(--color-text-muted)' }}>
-                  Tra cứu, nghe cách viết Pinyin và lưu từ yêu thích trong Từ điển.
+                  Tra cứu Pinyin, nghĩa tiếng Việt và lưu từ yêu thích trong Từ điển.
                 </p>
               </div>
             </div>

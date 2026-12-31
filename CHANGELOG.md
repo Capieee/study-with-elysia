@@ -31,5 +31,9 @@
 ## 2026-12-31 — Phase 2 slice 2
 
 - Fixed auth regression: Google X.509 certificate conversion failed once cached keys expired; verifier now loads Google's JWK endpoint directly (`service_accounts/v1/jwk/securetoken@...`) with regression test.
-- Added migrations `0006_grammar_lessons.sql` and `0007_seed_grammar_lessons.sql`: 10 self-authored grammar points with 20 examples, mistakes and comparisons; HSK 1 starter lesson links; persisted placement attempts.
-- Added Grammar search/detail/bookmarks, lesson preview, server-scored 6-question placement assessment and UI pages; 33 Vitest tests passed; production E2E and responsive 375/768/1440 px verified.
+- Added migrations `0006`/`0007` (later superseded by official content), Grammar search/detail/bookmarks and lesson preview.
+
+## 2026-12-31 — Official HSK content + Flashcards SRS
+
+- Owner required teaching content from official HSK/verified Chinese sources only. Imported official **HSK 3.0 考试大纲** (CLEC 2025-11, chinesetest.cn) via `scripts/import-official-hsk3.py`: 10,937 unique official vocabulary entries + 921 grammar outline entries, Vietnamese meanings joined from CVDICT (CC BY-SA 4.0, `ATTRIBUTION.md`). Removed all self-authored seeds and the self-authored placement assessment. Fixed Pinyin search normalization for official words (e.g. `ni3 hao3` → 你好).
+- Added Phase 4 flashcards with server-side SM-2 scheduling (`0012_srs.sql`), persisted review logs, retention stats and browser `zh-CN` TTS playback; 33 Vitest tests, E2E and production deploy verified.

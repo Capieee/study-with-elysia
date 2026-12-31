@@ -20,7 +20,7 @@ interface VocabRow {
   example_chinese: string | null;
   example_pinyin: string | null;
   example_vietnamese: string | null;
-  source: 'self_authored' | 'cvdict_starter';
+  source: 'official_hsk3_syllabus' | 'cvdict_starter';
   is_official: number;
   is_favorite?: number;
 }

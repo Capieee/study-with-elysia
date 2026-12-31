@@ -9,7 +9,7 @@ const NAV_ITEMS = [
   { to: '/courses', label: 'Khoá học', end: false, Icon: BookIcon },
   { to: '/dictionary', label: 'Từ điển', end: false, Icon: SearchIcon },
   { to: '/grammar', label: 'Ngữ pháp', end: false, Icon: TargetIcon },
-  { to: '/placement', label: 'Xếp lớp', end: false, Icon: SparkleIcon },
+  { to: '/flashcards', label: 'Thẻ ghi nhớ', end: false, Icon: SparkleIcon },
   { to: '/account', label: 'Tài khoản', end: false, Icon: UserIcon },
 ];
 

@@ -12,12 +12,9 @@ function SourceBadge({ entry }: { entry: VocabularyEntry }) {
   return (
     <span
       className="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium"
-      style={{
-        background: entry.source === 'self_authored' ? 'var(--color-accent-soft)' : 'var(--color-surface-muted)',
-        color: entry.source === 'self_authored' ? 'var(--color-accent-strong)' : 'var(--color-text-muted)',
-      }}
+      style={{ background: 'var(--color-accent-soft)', color: 'var(--color-accent-strong)' }}
     >
-      {entry.source === 'self_authored' ? 'Bài học tự biên' : 'CVDICT'}
+      {entry.isOfficial ? 'HSK 3.0 chính thức' : 'CVDICT'}
     </span>
   );
 }
@@ -27,7 +24,7 @@ export function DictionaryPage() {
   const [query, setQuery] = useState('');
   const [debounced, setDebounced] = useState('');
   const [hskLevel, setHskLevel] = useState<number | undefined>(undefined);
-  const [source, setSource] = useState<'self_authored' | 'cvdict_starter' | undefined>(undefined);
+  const [source, setSource] = useState<'official_hsk3_syllabus' | 'cvdict_starter' | undefined>(undefined);
   const [page, setPage] = useState(1);
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [result, setResult] = useState<Paginated<VocabularyEntry> | null>(null);
@@ -96,7 +93,8 @@ export function DictionaryPage() {
         <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Từ điển Trung – Việt</h1>
         <p className="mt-2 text-sm" style={{ color: 'var(--color-text-muted)' }}>
           Tìm theo chữ Hán, Pinyin (có dấu hoặc không dấu, ví dụ <span lang="zh-Hans">nǐ hǎo</span>, <code>ni3 hao3</code>),
-          hoặc nghĩa tiếng Việt. Dữ liệu mẫu gồm 65 từ tự biên và 1.500 mục CVDICT (CC BY-SA 4.0).
+          hoặc nghĩa tiếng Việt. Từ vựng theo <strong>HSK 3.0 考试大纲</strong> (CLEC, 2025-11); nghĩa tiếng Việt
+          đối chiếu từ CVDICT (CC BY-SA 4.0).
         </p>
       </header>
 
@@ -141,10 +139,10 @@ export function DictionaryPage() {
             id="source-filter"
             className="input w-auto min-h-10 py-1.5 text-sm"
             value={source ?? ''}
-            onChange={(e) => { setSource(e.target.value ? e.target.value as 'self_authored' | 'cvdict_starter' : undefined); setPage(1); }}
+            onChange={(e) => { setSource(e.target.value ? e.target.value as 'official_hsk3_syllabus' | 'cvdict_starter' : undefined); setPage(1); }}
           >
             <option value="">Mọi nguồn</option>
-            <option value="self_authored">Bài học tự biên</option>
+            <option value="official_hsk3_syllabus">HSK 3.0 chính thức</option>
             <option value="cvdict_starter">CVDICT</option>
           </select>
           <button
@@ -297,9 +295,7 @@ export function DictionaryPage() {
                 </div>
               )}
               <p className="mt-4 text-xs leading-relaxed" style={{ color: 'var(--color-text-muted)' }}>
-                {selected.isOfficial
-                  ? 'Nội dung đã xác minh.'
-                  : 'Mục chưa xác minh là danh sách HSK chính thức; nghĩa CVDICT có thể còn lỗi máy dịch.'}
+                Nguồn: {selected.isOfficial ? 'HSK 3.0 考试大纲 (CLEC, 2025-11)' : 'CVDICT'} · Nghĩa tiếng Việt đối chiếu CVDICT (CC BY-SA 4.0), có thể còn lỗi máy dịch.
               </p>
             </div>
           ) : (

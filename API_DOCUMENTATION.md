@@ -59,6 +59,16 @@ All require a verified Bearer Firebase ID token. Collection responses are pagina
 | `POST` | `/api/placement/submit` | Bearer | `{ answers: number[] }` (6 indices 0–3) | `201` server-scored `PlacementScore`, persisted |
 | `GET` | `/api/placement/latest` | Bearer | — | Latest `PlacementScore` or `null` |
 
+## Endpoints (Phase 4 — Flashcards SRS)
+
+| Method | Path | Auth | Body / Query | Response `data` |
+|---|---|---|---|---|
+| `GET` | `/api/flashcards/decks` | Bearer | — | `{ items }` with `card_count`, `due_count` |
+| `POST` | `/api/flashcards/decks` | Bearer | `{ name, hskLevel }` | `201 { id, cardCount }` (≤20 official HSK words) |
+| `GET` | `/api/flashcards/due` | Bearer | `deckId?` | `{ items }` of due cards |
+| `POST` | `/api/flashcards/:id/review` | Bearer | `{ rating: 1..4 }` | Server-computed SM-2 `dueAt`, `easeFactor`, `intervalDays`, `repetitions`; every event persisted in `review_logs` |
+| `GET` | `/api/flashcards/stats` | Bearer | — | `{ totalReviews, retentionPercent, dueNow, definition }` |
+
 ## Planned endpoint groups (added per phase)
 
-`/api/flashcards`, `/api/video`, `/api/exams`, `/api/mistakes`, `/api/analytics`, `/api/ai`. Each group follows the same response/error/pagination contract and enforces server-side ownership.
+`/api/video`, `/api/exams`, `/api/mistakes`, `/api/analytics`, `/api/ai`. Each group follows the same response/error/pagination contract and enforces server-side ownership.

@@ -1,7 +1,7 @@
 # PROJECT_STATUS — Study with Elysia
 
 **Last updated:** 2026-12-30
-**Current phase:** Phase 0 ✅ · Phase 1 ✅ · **Phase 2 (Learning content) — slices 1 & 2 completed, deployed, E2E-verified**. Repository public at `https://github.com/Capieee/study-with-elysia`; web live at `https://study-with-elysia.elysiaa27.workers.dev`.
+**Current phase:** Phase 0 ✅ · Phase 1 ✅ · Phase 2 (Learning content) ✅ · **Phase 4 (Flashcards SRS + browser TTS) ✅**; Phase 3 (Dashboard) and Phase 5–7 pending. Repository public at `https://github.com/Capieee/study-with-elysia`; web live at `https://study-with-elysia.elysiaa27.workers.dev`.
 **Official name:** Study with Elysia. UI language: Vietnamese. Learning language: Simplified Chinese (extensible to Traditional).
 
 ## 1. Audit result (Phase 0)
@@ -21,7 +21,7 @@
 
 ## 3. Current work
 
-Phase 2 slices 1–2 shipped: 1,882 starter lexicon entries, indexed/paginated Chinese–Vietnamese dictionary, 10 self-authored grammar entries with examples/mistakes/comparisons, HSK 1 starter lesson preview, server-scored placement assessment persisted in D1, bookmarks, admin-only content writes. Fixed an auth regression caused by expired cached Firebase keys: the Web Crypto verifier now loads Google's JWK endpoint directly. Also evaluated Groq free models (not activated). Next: Phase 3 dashboard/progress (or remaining Phase 2 lesson/exercise content).
+Owner directed that all teaching content MUST come from official HSK and verified Chinese sources, not self-authored. Replaced all self-authored seeds and removed self-authored placement questions: official **HSK 3.0 考试大纲** (CLEC, 2025-11) imported via `scripts/import-official-hsk3.py` → **10,937 unique official vocabulary entries** (CVDICT Vietnamese glosses, CC BY-SA 4.0) and **921 official grammar outline entries**, `is_official = 1`, `syllabus_version = '3.0'`. Fixed auth regression (expired cached Firebase keys → Google JWK endpoint). Added server-side SM-2 flashcards + review logs + browser `zh-CN` TTS audio (Phase 4). Groq free evaluated but not activated.
 
 ## 4. Technical decisions (§17 answers and architecture)
 
@@ -29,7 +29,7 @@ Phase 2 slices 1–2 shipped: 1,882 starter lexicon entries, indexed/paginated C
 |---|---|---|---|
 | §17 #1 | **MVP = Phases 1–7** | 2026-12-30 | Owner chose full scope. Phase 5 uses user-provided subtitles only (§6.3); Phase 7 runs a deterministic fallback with no paid API (§3.12). |
 | §17 #2 | **HSK 3.0 + placement** | 2026-12-30 | Owner chose the option optimal for both experienced Chinese learners and complete beginners: HSK 3.0 (2025, 9 levels) with a placement assessment so advanced learners jump to the right level and beginners start at HSK 1. Every HSK-tagged record MUST store `syllabus_version = '3.0'`. |
-| §17 #3 | **CVDICT + self-authored HSK 1** | 2026-12-30 | Owner chose the most stable licensed option: CVDICT (Chinese–Vietnamese, reported CC BY-SA 4.0) for dictionary data after verifying license at source and adding attribution; lessons, grammar, exercises and HSK 1 curriculum self-authored with internal quality review. |
+| §17 #3 | **Official HSK 3.0 syllabus + CVDICT glosses (revised 2026-12-31)** | 2026-12-31 | Owner rejected self-authored teaching content. Primary content: official `HSK 3.0 考试大纲` (CLEC, 2025-11) from chinesetest.cn; Vietnamese meanings joined from CVDICT (CC BY-SA 4.0) with attribution in `ATTRIBUTION.md`. Unmatched entries stay NULL; no invented examples/translations. |
 | §17 #4 | **100% free; external free Auth provider** | 2026-12-30 | Owner confirmed keeping **Firebase Authentication (Spark)** after comparing alternatives (Supabase Free rejected: 7-day pause + 2 auth emails/hour to team addresses only; Clerk/Auth0/Logto require a custom domain for production email). 50,000 MAU email/password free, no inactivity pause, strong password hashing performed by Google outside the 10 ms Worker CPU budget. Public Firebase Web identifiers are served by `GET /api/config` from Worker secrets / `.dev.vars`, so the client bundle and Git repo contain **no keys**. §6.2 CPU measurement executed; see §8 risk #3. |
 | §17 #5 | **Keep $0; email reset enabled when a domain/provider is available** | 2026-12-30 | `EmailSender` abstraction returns `enabled: false`; `/api/config` reports `emailResetEnabled: false`; Forgot-password page shows a clear unavailable state and no fake form submission. In-session password change works via Firebase `reauthenticateWithCredential` + `updatePassword` + server audit event. |
 | §17 #6 | **Email verification NOT required at registration** | 2026-12-30 | Registration creates a session immediately after Firebase confirms the account and the Worker provisions the D1 user. |
@@ -60,7 +60,7 @@ Phase 2 slices 1–2 shipped: 1,882 starter lexicon entries, indexed/paginated C
 
 | Level | Status | Evidence |
 |---|---|---|
-| Unit | **Passed** | `npm run test` → 7 files, **33/33 tests passed** (firebaseVerifier 10, rateLimit 2, validation 3, Web Crypto cost reference 1, contentSearch 6, placement 3, API integration 8) |
+| Unit | **Passed** | `npm run test` → 7 files, **33/33 tests passed** (firebaseVerifier 10, rateLimit 2, validation 3, Web Crypto cost reference 1, contentSearch 6, SRS scheduler 3, API integration 8) |
 | Integration | **Passed** | `tests/integration/api.test.ts` (8 tests incl. admin role enforcement) + local & remote D1 migrations 0001–0005 + live production API smoke |
 | E2E | **Passed** | Phase 1: register → Dashboard → persist goal → change password → logout → login. Phase 2 slice 1: Dictionary 1,882 entries, `ni3 hao3` → 你好, favorite toggle, 9 HSK 3.0 levels. Slice 2: Grammar list/detail (examples, mistakes, comparison), Placement 6 questions → server score 5/6 → HSK 5 persisted after reload. Zero current console errors. |
 | Responsive | **Passed** | Isolated iframes at 375 / 768 / 1440 px for Login, Dashboard, Dictionary, Grammar, Placement and Courses: `scrollWidth < innerWidth`, no horizontal overflow, zero console errors. |
@@ -70,7 +70,7 @@ Additional executed checks:
 - `npm run typecheck`, `npm run lint`, `npm run build`, `npm run check:worker` → **Passed**.
 - `npm run db:migrate:local` and `wrangler d1 migrations apply study-with-elysia --remote` → **Passed** (`0001_init.sql`, `0002_auth_key_cache.sql`).
 - `npx wrangler deploy` → **Passed** (final version `5819efd3-cbf3-43e9-ad93-38cc0cc8aa0e`; Worker bundle ~87 KiB / 22 KiB gzip).
-- `wrangler d1 migrations apply study-with-elysia --remote` → **Passed** for `0003`–`0007`, including grammar examples/lesson links and placement attempts.
+- `wrangler d1 migrations apply study-with-elysia --remote` → **Passed** for `0003`–`0012`, including official HSK 3.0 content (10,937 vocab + 921 grammar) and SRS tables.
 - Public repository created and pushed: `https://github.com/Capieee/study-with-elysia` (`visibility: PUBLIC`, branch `main`).
 - Live production smoke: `/api/health` 200, `/api/config` 200 with real Firebase config, `/api/me` 401 `UNAUTHENTICATED`, `/login` 200, `/register` 200, Firebase `accounts:signInWithPassword` reached successfully from deployed domain (no `unauthorized-domain`).
 
@@ -96,7 +96,8 @@ Additional executed checks:
 4. **Elysia AI unavailable by design** (§17 #7): deterministic fallback only; no paid credits consumed.
 5. **Compatibility date:** `2026-12-28` due to installed Wrangler 4.177.0; re-check on deploy.
 6. **Test accounts:** two clearly labelled accounts exist in Firebase Auth / D1 (`e2e-check@study-with-elysia.test`, `e2e-check-2@study-with-elysia.test`); delete manually in Firebase Console if unwanted.
+7. **Copyright:** official HSK syllabus PDF is published by CLEC for exam preparation; cite source, do not claim CLEC endorsement.
 
 ## 9. Next action
 
-Phase 3: Dashboard/progress metrics computed strictly from persisted data (study sessions, lesson progress, streak, due reviews placeholder hidden until Phase 4), with written metric definitions per §3.11.
+Phase 3 (Dashboard/progress from persisted data) + Phase 6 exercises using official HSK 3.0 Sample Questions (chinesetest.cn, 395 MB ZIP — review license before import); Elysia AI remains off pending provider approval.

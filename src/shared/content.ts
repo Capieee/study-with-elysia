@@ -13,7 +13,7 @@ export interface VocabularyEntry {
   exampleChinese: string | null;
   examplePinyin: string | null;
   exampleVietnamese: string | null;
-  source: 'self_authored' | 'cvdict_starter';
+  source: 'official_hsk3_syllabus' | 'cvdict_starter';
   isOfficial: boolean;
   isFavorite?: boolean;
 }
@@ -48,7 +48,7 @@ export interface DictionaryQuery {
   page: number;
   limit: number;
   hskLevel?: number;
-  source?: 'self_authored' | 'cvdict_starter';
+  source?: 'official_hsk3_syllabus' | 'cvdict_starter';
 }
 
 export const dictionaryQuerySchema: Schema<DictionaryQuery> = objectSchema<DictionaryQuery>({
@@ -89,8 +89,8 @@ export const dictionaryQuerySchema: Schema<DictionaryQuery> = objectSchema<Dicti
   },
   source: (value, path, issues) => {
     if (value === undefined || value === '') return undefined;
-    if (value !== 'self_authored' && value !== 'cvdict_starter') {
-      issues.push({ path, message: 'Expected self_authored or cvdict_starter.' });
+    if (value !== 'official_hsk3_syllabus' && value !== 'cvdict_starter') {
+      issues.push({ path, message: 'Expected official_hsk3_syllabus or cvdict_starter.' });
       return undefined;
     }
     return value;
