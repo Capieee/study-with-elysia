@@ -2,7 +2,7 @@ import type { AuthKeyCache } from './firebaseVerifier';
 import type { VerifiedFirebaseClaims } from './firebaseVerifier';
 
 export const GOOGLE_FIREBASE_CERTS_URL =
-  'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com';
+  'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 
 export interface RsaPublicJwk extends JsonWebKey {
   kid: string;
@@ -63,23 +63,12 @@ export function createWebCryptoFirebaseVerifier(
     if (!response.ok) {
       throw new Error(`Failed to fetch Firebase public keys: ${response.status}`);
     }
-    const certs = (await response.json()) as Record<string, string>;
-    const entries = await Promise.all(
-      Object.entries(certs).map(async ([kid, certPem]) => {
-        const pem = certPem.replace(/-----BEGIN CERTIFICATE-----|-----END CERTIFICATE-----|\s/g, '');
-        const der = decodeBase64Url(pem);
-        const key = await crypto.subtle.importKey(
-          'spki',
-          der,
-          { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
-          true,
-          ['verify'],
-        );
-        const jwk = await crypto.subtle.exportKey('jwk', key);
-        return { ...jwk, kid, use: 'sig', alg: 'RS256' } as RsaPublicJwk;
-      }),
+    const body = (await response.json()) as { keys?: RsaPublicJwk[] };
+    const keys = (body.keys ?? []).filter(
+      (k) => k.kty === 'RSA' && typeof k.kid === 'string' && typeof k.n === 'string' && typeof k.e === 'string',
     );
-    return { keys: entries, maxAge: parseMaxAge(response.headers.get('cache-control')) };
+    if (keys.length === 0) throw new Error('No usable Firebase JWKs returned.');
+    return { keys: keys.map((k) => ({ ...k, use: 'sig', alg: 'RS256' })), maxAge: parseMaxAge(response.headers.get('cache-control')) };
   }
 
   async function loadKeys(current: number): Promise<CachedKeys> {

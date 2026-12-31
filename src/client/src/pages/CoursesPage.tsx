@@ -4,12 +4,20 @@ import { AppShell } from '../components/AppShell';
 import { StateNotice } from '../components/StateNotice';
 import { BookIcon, SpinnerIcon } from '../components/Icons';
 import { useAuth } from '../context/AuthContext';
-import { listCourses } from '../lib/contentClient';
+import { getLesson, listCourses } from '../lib/contentClient';
 import type { CourseDetail } from '../../../shared/content';
+
+interface LessonPreview {
+  titleVi: string;
+  objectives: string[];
+  vocabulary: Array<{ id: string; simplified: string; pinyin: string; vietnameseMeaning: string }>;
+  grammar: Array<{ id: string; title: string }>;
+}
 
 export function CoursesPage() {
   const { getToken } = useAuth();
   const [course, setCourse] = useState<CourseDetail | null>(null);
+  const [lesson, setLesson] = useState<LessonPreview | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -18,8 +26,11 @@ export function CoursesPage() {
     (async () => {
       try {
         const token = await getToken();
-        const courses = await listCourses(token);
-        if (active) setCourse(courses[0] ?? null);
+        const [courses, starter] = await Promise.all([
+          listCourses(token),
+          getLesson('hsk3-l1-u1-l1', token),
+        ]);
+        if (active) { setCourse(courses[0] ?? null); setLesson(starter); }
       } catch (err) {
         if (active) setError(err instanceof Error ? err.message : 'Không thể tải khoá học.');
       } finally {
@@ -80,6 +91,30 @@ export function CoursesPage() {
               </li>
             ))}
           </ol>
+
+          {lesson && (
+            <section className="card mt-6 p-5 sm:p-6">
+              <p className="text-xs font-medium uppercase tracking-wide" style={{ color: 'var(--color-text-muted)' }}>
+                {lesson.titleVi} · {lesson.vocabulary.length} từ · {lesson.grammar.length} điểm ngữ pháp
+              </p>
+              <h2 className="mt-1 text-lg font-semibold">Bài mẫu HSK 1 (nháp)</h2>
+              <ul className="mt-3 list-inside list-disc space-y-1 text-sm" style={{ color: 'var(--color-text-muted)' }}>
+                {lesson.objectives.map((o) => <li key={o}>{o}</li>)}
+              </ul>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {lesson.vocabulary.slice(0, 12).map((v) => (
+                  <span key={v.id} className="rounded-lg px-2.5 py-1 text-sm" style={{ background: 'var(--color-surface-muted)' }}>
+                    <span lang="zh-Hans" className="font-medium">{v.simplified}</span>{' '}
+                    <span style={{ color: 'var(--color-text-muted)' }}>{v.pinyin}</span>
+                  </span>
+                ))}
+              </div>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <Link to="/dictionary" className="btn-secondary">Học từ trong Từ điển</Link>
+                <Link to="/grammar" className="btn-secondary">Xem Ngữ pháp</Link>
+              </div>
+            </section>
+          )}
 
           <div className="card mt-6 flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">

@@ -7,6 +7,7 @@ import { registerConfigRoutes } from './routes/config';
 import { registerAuthRoutes, type AuthRouteDependencies } from './routes/auth';
 import { registerMeRoutes, type MeRouteDependencies } from './routes/me';
 import { registerContentRoutes } from './routes/content';
+import { registerLearningRoutes } from './routes/learning';
 import type { AppEnv } from './types';
 
 export interface AppDependencies extends AuthRouteDependencies, MeRouteDependencies {
@@ -36,7 +37,12 @@ export function createApp(deps: AppDependencies): Hono<AppEnv> {
   app.use('/api/favorites', deps.authMiddleware);
   app.use('/api/favorites/*', deps.authMiddleware);
   app.use('/api/search-history', deps.authMiddleware);
+  app.use('/api/grammar', deps.authMiddleware);
+  app.use('/api/grammar/*', deps.authMiddleware);
+  app.use('/api/lessons/*', deps.authMiddleware);
+  app.use('/api/placement/*', deps.authMiddleware);
   registerContentRoutes(app);
+  registerLearningRoutes(app);
 
   return app;
 }

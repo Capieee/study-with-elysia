@@ -46,6 +46,19 @@ All require a verified Bearer Firebase ID token. Collection responses are pagina
 | `DELETE` | `/api/favorites/:entryId` | Bearer | — | `{ favorited: false }` |
 | `GET` | `/api/search-history` | Bearer | — | `{ items }` (owned history, latest 10) |
 
+## Endpoints (Phase 2 slice 2)
+
+| Method | Path | Auth | Query / Body | Response `data` |
+|---|---|---|---|---|
+| `GET` | `/api/grammar` | Bearer | `q`, `hskLevel`, `page`, `limit` | Paginated grammar entries with `isBookmarked` |
+| `GET` | `/api/grammar/:id` | Bearer | — | Grammar detail with `examples` |
+| `POST` | `/api/grammar` | Bearer + **admin** | grammar fields | `201 { id }` |
+| `POST` / `DELETE` | `/api/grammar/:id/bookmark` | Bearer | — | `{ bookmarked }` (ownership scoped) |
+| `GET` | `/api/lessons/:id` | Bearer | — | Lesson objectives + linked vocabulary + grammar |
+| `GET` | `/api/placement/questions` | Bearer | — | `{ items }` (correct answers stripped) |
+| `POST` | `/api/placement/submit` | Bearer | `{ answers: number[] }` (6 indices 0–3) | `201` server-scored `PlacementScore`, persisted |
+| `GET` | `/api/placement/latest` | Bearer | — | Latest `PlacementScore` or `null` |
+
 ## Planned endpoint groups (added per phase)
 
-`/api/grammar`, `/api/flashcards`, `/api/video`, `/api/exams`, `/api/mistakes`, `/api/analytics`, `/api/ai`. Each group follows the same response/error/pagination contract and enforces server-side ownership.
+`/api/flashcards`, `/api/video`, `/api/exams`, `/api/mistakes`, `/api/analytics`, `/api/ai`. Each group follows the same response/error/pagination contract and enforces server-side ownership.

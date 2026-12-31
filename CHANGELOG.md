@@ -27,3 +27,9 @@
 - Added indexed/paginated Chinese–Vietnamese dictionary API and UI with Han prefix, toneless/numbered Pinyin prefix and Vietnamese substring search, HSK/source filters, favorites, search history, detail panel, Courses page, and admin-only content writes.
 - Fixed mobile nav overflow at 375 px. Verified with typecheck, lint, 29 Vitest tests, build, production deploy and real browser E2E on dictionary/courses.
 - Evaluated Groq free models for Elysia AI (documented, not activated).
+
+## 2026-12-31 — Phase 2 slice 2
+
+- Fixed auth regression: Google X.509 certificate conversion failed once cached keys expired; verifier now loads Google's JWK endpoint directly (`service_accounts/v1/jwk/securetoken@...`) with regression test.
+- Added migrations `0006_grammar_lessons.sql` and `0007_seed_grammar_lessons.sql`: 10 self-authored grammar points with 20 examples, mistakes and comparisons; HSK 1 starter lesson links; persisted placement attempts.
+- Added Grammar search/detail/bookmarks, lesson preview, server-scored 6-question placement assessment and UI pages; 33 Vitest tests passed; production E2E and responsive 375/768/1440 px verified.

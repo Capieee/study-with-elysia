@@ -15,9 +15,9 @@ Browser (React 19 + TypeScript + Vite + Tailwind CSS 4; no bundled keys)
    |  GET /api/config -> public Firebase Web identifiers
    |  HTTPS / Bearer Firebase ID token
    v
-Cloudflare Workers (Hono 5, TypeScript, ~73 KiB bundle / 19 KiB gzip)
+Cloudflare Workers (Hono 5, TypeScript, ~87 KiB bundle / 22 KiB gzip)
    |-- /api/*  -> Hono routes (auth middleware, shared lightweight validators, rate limit, error envelope)
-   |              |-- Web Crypto: verify Firebase ID token (RS256, Google X.509-derived JWKs cached in D1 + CryptoKey in isolate)
+   |              |-- Web Crypto: verify Firebase ID token (RS256, Google service_accounts JWK endpoint cached in D1 + CryptoKey in isolate)
    |              |-- D1 (prepared SQL): users, profiles, auth events, cached public keys
    |              `-- External adapters: email (abstract), AI (abstract, disabled by default)
    `-- static assets -> Workers Static Assets (SPA fallback, run_worker_first = ["/api/*"])

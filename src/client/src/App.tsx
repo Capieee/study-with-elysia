@@ -7,6 +7,8 @@ import { AccountPage } from './pages/AccountPage';
 import { CoursesPage } from './pages/CoursesPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { DictionaryPage } from './pages/DictionaryPage';
+import { GrammarPage } from './pages/GrammarPage';
+import { PlacementPage } from './pages/PlacementPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -54,6 +56,8 @@ export function App() {
       <Route path="/" element={<RequireAuth><DashboardPage /></RequireAuth>} />
       <Route path="/courses" element={<RequireAuth><CoursesPage /></RequireAuth>} />
       <Route path="/dictionary" element={<RequireAuth><DictionaryPage /></RequireAuth>} />
+      <Route path="/grammar" element={<RequireAuth><GrammarPage /></RequireAuth>} />
+      <Route path="/placement" element={<RequireAuth><PlacementPage /></RequireAuth>} />
       <Route path="/account" element={<RequireAuth><AccountPage /></RequireAuth>} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

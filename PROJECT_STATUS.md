@@ -1,7 +1,7 @@
 # PROJECT_STATUS — Study with Elysia
 
 **Last updated:** 2026-12-30
-**Current phase:** Phase 0 ✅ · Phase 1 ✅ · **Phase 2 (Learning content) — first vertical slice completed, deployed, E2E-verified**. Repository public at `https://github.com/Capieee/study-with-elysia`; web live at `https://study-with-elysia.elysiaa27.workers.dev`.
+**Current phase:** Phase 0 ✅ · Phase 1 ✅ · **Phase 2 (Learning content) — slices 1 & 2 completed, deployed, E2E-verified**. Repository public at `https://github.com/Capieee/study-with-elysia`; web live at `https://study-with-elysia.elysiaa27.workers.dev`.
 **Official name:** Study with Elysia. UI language: Vietnamese. Learning language: Simplified Chinese (extensible to Traditional).
 
 ## 1. Audit result (Phase 0)
@@ -21,7 +21,7 @@
 
 ## 3. Current work
 
-Phase 2 vertical slice 1 shipped: content schema (`syllabus_version` on HSK-tagged rows), 1,882 starter lexicon entries (65 self-authored with examples + 1,817 CVDICT CC BY-SA 4.0 subset), indexed/paginated Chinese–Vietnamese dictionary, HSK 3.0 9-level course shell, favorites and search history, admin-only content writes. Also evaluated Groq free models for a future Elysia provider (§17 #7, no API activated). Next slice: grammar entries + lesson content + placement assessment.
+Phase 2 slices 1–2 shipped: 1,882 starter lexicon entries, indexed/paginated Chinese–Vietnamese dictionary, 10 self-authored grammar entries with examples/mistakes/comparisons, HSK 1 starter lesson preview, server-scored placement assessment persisted in D1, bookmarks, admin-only content writes. Fixed an auth regression caused by expired cached Firebase keys: the Web Crypto verifier now loads Google's JWK endpoint directly. Also evaluated Groq free models (not activated). Next: Phase 3 dashboard/progress (or remaining Phase 2 lesson/exercise content).
 
 ## 4. Technical decisions (§17 answers and architecture)
 
@@ -60,17 +60,17 @@ Phase 2 vertical slice 1 shipped: content schema (`syllabus_version` on HSK-tagg
 
 | Level | Status | Evidence |
 |---|---|---|
-| Unit | **Passed** | `npm run test` → 6 files, **29/29 tests passed** (firebaseVerifier 9, rateLimit 2, validation 3, Web Crypto cost reference 1, contentSearch 6, API integration 8) |
+| Unit | **Passed** | `npm run test` → 7 files, **33/33 tests passed** (firebaseVerifier 10, rateLimit 2, validation 3, Web Crypto cost reference 1, contentSearch 6, placement 3, API integration 8) |
 | Integration | **Passed** | `tests/integration/api.test.ts` (8 tests incl. admin role enforcement) + local & remote D1 migrations 0001–0005 + live production API smoke |
-| E2E | **Passed** | Phase 1: register → Dashboard → persist goal → change password → logout → login. Phase 2: Dictionary loaded 1,882 entries; `ni3 hao3` → `你好`, `你` → `你`, `cảm ơn` → `谢谢`, detail panel, favorite toggle persisted, Courses page showed 9 HSK 3.0 levels. Zero console errors. |
-| Responsive | **Passed** | Verified via isolated iframes at 375 / 768 / 1440 px for Login, Dashboard, Dictionary and Courses: `scrollWidth < innerWidth` (no horizontal overflow after fixing mobile nav wrap), button 48.1 px, input 46.1 px, zero console errors. |
+| E2E | **Passed** | Phase 1: register → Dashboard → persist goal → change password → logout → login. Phase 2 slice 1: Dictionary 1,882 entries, `ni3 hao3` → 你好, favorite toggle, 9 HSK 3.0 levels. Slice 2: Grammar list/detail (examples, mistakes, comparison), Placement 6 questions → server score 5/6 → HSK 5 persisted after reload. Zero current console errors. |
+| Responsive | **Passed** | Isolated iframes at 375 / 768 / 1440 px for Login, Dashboard, Dictionary, Grammar, Placement and Courses: `scrollWidth < innerWidth`, no horizontal overflow, zero console errors. |
 | Security | **Passed** (automated subset) | 401/403/404/429, role escalation stripped by shared validator, `requireRole('admin')` denies students on content writes, ownership-scoped favorites/history, security headers on live Worker, no credentials in client bundle |
 
 Additional executed checks:
 - `npm run typecheck`, `npm run lint`, `npm run build`, `npm run check:worker` → **Passed**.
 - `npm run db:migrate:local` and `wrangler d1 migrations apply study-with-elysia --remote` → **Passed** (`0001_init.sql`, `0002_auth_key_cache.sql`).
-- `npx wrangler deploy` → **Passed** (final version `e1d87424-291c-4e14-8935-c2f367832841`; Worker bundle ~74 KiB / 19 KiB gzip).
-- `wrangler d1 migrations apply study-with-elysia --remote` → **Passed** for `0003_content.sql`, `0004_seed_lexicon.sql` (1,578 commands), `0005_seed_expansion.sql` (360 commands).
+- `npx wrangler deploy` → **Passed** (final version `5819efd3-cbf3-43e9-ad93-38cc0cc8aa0e`; Worker bundle ~87 KiB / 22 KiB gzip).
+- `wrangler d1 migrations apply study-with-elysia --remote` → **Passed** for `0003`–`0007`, including grammar examples/lesson links and placement attempts.
 - Public repository created and pushed: `https://github.com/Capieee/study-with-elysia` (`visibility: PUBLIC`, branch `main`).
 - Live production smoke: `/api/health` 200, `/api/config` 200 with real Firebase config, `/api/me` 401 `UNAUTHENTICATED`, `/login` 200, `/register` 200, Firebase `accounts:signInWithPassword` reached successfully from deployed domain (no `unauthorized-domain`).
 
@@ -99,4 +99,4 @@ Additional executed checks:
 
 ## 9. Next action
 
-Phase 2 slice 2: grammar entries (structure, usage, examples, common mistakes, HSK 3.0 level), lesson content attached to HSK 1 unit/lesson, and the placement assessment that routes beginners vs experienced learners (§17 #2). Keep admin-only writes and indexed/paginated reads.
+Phase 3: Dashboard/progress metrics computed strictly from persisted data (study sessions, lesson progress, streak, due reviews placeholder hidden until Phase 4), with written metric definitions per §3.11.

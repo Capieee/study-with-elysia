@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createFirebaseTokenVerifier } from '../../src/server/auth/firebaseVerifier';
+import { createWebCryptoFirebaseVerifier } from '../../src/server/auth/webCryptoFirebaseVerifier';
 import { createTestTokenFixture, TEST_PROJECT_ID } from '../helpers/tokenFixtures';
 
 describe('createFirebaseTokenVerifier', () => {
@@ -115,6 +116,20 @@ describe('createFirebaseTokenVerifier', () => {
     expect(await verify(token)).not.toBeNull();
     expect(loadKeys).not.toHaveBeenCalled();
     expect(save).not.toHaveBeenCalled();
+  });
+
+  it('loads RSA JWKs from Google service_accounts endpoint when cache is empty', async () => {
+    const fixture = await createTestTokenFixture();
+    const fetchImpl = (async () => new Response(
+      JSON.stringify({ keys: [fixture.publicJwk] }),
+      { status: 200, headers: { 'cache-control': 'public, max-age=3600' } },
+    )) as typeof fetch;
+    const verify = createWebCryptoFirebaseVerifier({
+      projectId: TEST_PROJECT_ID,
+      fetchImpl,
+      certsUrl: 'https://www.googleapis.com/service_accounts/v1/jwk/test',
+    });
+    expect(await verify(await fixture.signToken())).not.toBeNull();
   });
 
   it('falls back to fetching certificates when the shared cache is expired', async () => {
