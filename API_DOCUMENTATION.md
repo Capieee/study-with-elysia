@@ -75,6 +75,13 @@ All require a verified Bearer Firebase ID token. Collection responses are pagina
 |---|---|---|---|
 | `GET` | `/api/dashboard` | Bearer | `{ metrics: { totalReviews, dueNow, retentionPercent, reviewedWords, favoritesCount }, recentReviews, definitions }` — every metric computed from persisted rows with written definitions; no fabricated study time or streak |
 
+## Endpoints (Phase 6 — Official HSK 1 sample)
+
+| Method | Path | Auth | Response `data` |
+|---|---|---|---|
+| `GET` | `/api/exams/official-hsk1` | Bearer | `{ items, source }` — official questions **without** correct answers |
+| `POST` | `/api/exams/official-hsk1/submit` | Bearer | `{ correctCount, totalQuestions, details }` — server-side scoring, persisted `exam_attempts` |
+
 ## Planned endpoint groups (added per phase)
 
 `/api/video`, `/api/exams`, `/api/mistakes`, `/api/analytics`, `/api/ai`. Each group follows the same response/error/pagination contract and enforces server-side ownership.

@@ -43,3 +43,8 @@
 - Used `elysia_icon.jpg` for brand logo, favicon, profile avatar and a compact Elysia bot launcher/panel (honest unavailable state, no simulated replies).
 - Added `/api/dashboard` and redesigned Dashboard with persisted metrics + written definitions; no fabricated streak or study time.
 - Hardened frontend/backend isolation: opaque public source codes (`hsk`/`cvdict`), removed deployment hints from user-facing messages, added `scripts/check-client-leaks.mjs` to the build so any SQL/secret/backend identifier in `dist-client` fails the build.
+
+## 2027-01-03 — Workers decision + official HSK 1 practice
+
+- Verified Cloudflare Pages vs Workers + Static Assets: Pages Functions run on the same Workers runtime with the same 10 ms Free CPU cap; official guidance recommends Workers for full-stack. Kept current architecture.
+- Fetched only 2 official HSK 1 sample PDFs (~535 KB) from chinesetest.cn's 395 MB ZIP via HTTP Range; imported 5 reading MCQs with official answer key (`0013_official_hsk1_exam.sql`), added server-side scoring, persisted attempts, and `/practice` UI; E2E 5/5 passed with 0 console errors.

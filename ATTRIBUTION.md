@@ -14,6 +14,10 @@ Vietnamese meanings joined to the official word list are from **CVDICT** by **Ph
 - Share-alike notice: derivative distributions of the CVDICT meanings must remain under CC BY-SA 4.0 with attribution to Phong Phan.
 - Quality note: CVDICT was mostly machine-translated from CC-CEDICT with manual review; occasional meaning errors remain. Entries without a CVDICT match keep `vietnamese_meaning = NULL` rather than an invented translation.
 
+## Official HSK 1 sample paper
+
+Reading Part 4 (Q36–40) in `migrations/0013_official_hsk1_exam.sql` is extracted from `HSK/HSK（一级）样卷.pdf` and `HSK/HSK（一级）样卷答案.pdf` published by CLEC on https://www.chinesetest.cn/ (`HSK3.0.zip`). Used for practice with attribution; no CLEC endorsement implied.
+
 ## Removed content
 
 The earlier self-authored vocabulary/grammar seed and self-authored placement questions were removed (migration `0008_official_hsk3.sql` and code cleanup) at the owner's request: teaching content must come from official HSK and verified Chinese sources.

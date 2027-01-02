@@ -83,6 +83,10 @@ Every HSK-tagged row carries `syllabus_version` (default `'3.0'`) and `source` +
 
 `flashcard_decks`, `flashcards` (ease_factor, interval_days, repetitions, due_at — computed server-side), `review_logs` (every rating event, ownership checked). Scheduler: SM-2 variant (`src/server/srs/scheduler.ts`), unit-tested.
 
+## Migration 0013 — Official HSK 1 sample exam
+
+`exam_questions` (5 official reading comprehension MCQs Q36–40 from `HSK/HSK（一级）样卷.pdf` + official answer PDF, `is_official=1`, `syllabus_version='3.0'`), `exam_attempts` (server-scored results persisted with answers JSON for a future Mistake Notebook). Scripts: `scripts/fetch-official-hsk1-sample.py` (HTTP Range), `scripts/import-official-hsk1-exam.py`.
+
 ## Planned entities (created when their phase ships, not before)
 - Phase 3: `study_sessions`, `learning_progress`, `daily_goals`, `user_streaks`.
 - Phase 4: `flashcard_decks`, `flashcards`, `review_logs` (every review event persisted; due date computed server-side).

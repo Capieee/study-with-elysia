@@ -68,6 +68,10 @@ Brand tokens from `AGENTS.md` §4 with a WCAG AA contrast-safe accent (`--color-
 - UTC ISO-8601 timestamps stored as text; day/streak calculations in the user's time zone once analytics are implemented (§3.11 proposal).
 - Static assets and Worker code-splitting via Vite; lazy-loaded routes; minimal dependencies.
 
+### Runtime choice: Workers + Static Assets (not Pages)
+
+Official Cloudflare docs (`pages/functions/`, checked 2027-01-03): "For new full-stack applications and APIs, use Cloudflare Workers with Workers Static Assets". Pages Functions execute on the same Workers runtime and share the same Free CPU budget (10 ms), so migrating to Pages would not reduce our §6.2 cold-start CPU spikes and would give up unified bindings/observability. **Decision: stay on Workers + Static Assets.**
+
 ### Groq free provider evaluation (2026-12-30, not activated)
 
 Official Groq docs (`console.groq.com/docs/rate-limits`, `/models`) confirm Free tier = **10 RPM / 100 RPD** organization-wide, 8K TPM / 200K TPD for `qwen/qwen3.8-27b`, `openai/gpt-oss-120b`, `openai/gpt-oss-20b` (131,072 context). `qwen/qwen3.8-27b` is the best fit for Mandarin explanation, `gpt-oss-20b` is fastest (~1000 tps). 100 RPD cannot support public multi-user traffic; if approved in Phase 7, Groq would be an optional provider behind the AI abstraction with server-side secret, rate limiting, explicit AI labelling and an honest quota-exhausted fallback. No key or API call has been activated.

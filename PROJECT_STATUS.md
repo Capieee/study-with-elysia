@@ -1,7 +1,7 @@
 # PROJECT_STATUS — Study with Elysia
 
 **Last updated:** 2026-12-30
-**Current phase:** Phase 0 ✅ · Phase 1 ✅ · Phase 2 ✅ · Phase 3 ✅ · Phase 4 ✅; Phase 5–7 pending. Repository public at `https://github.com/Capieee/study-with-elysia`; web live at `https://study-with-elysia.elysiaa27.workers.dev`.
+**Current phase:** Phase 0 ✅ · Phase 1 ✅ · Phase 2 ✅ · Phase 3 ✅ · Phase 4 ✅ · **Phase 6 (partial: official HSK 1 reading sample)**; Phases 5 & 7 pending. Repository public at `https://github.com/Capieee/study-with-elysia`; web live at `https://study-with-elysia.elysiaa27.workers.dev`.
 **Official name:** Study with Elysia. UI language: Vietnamese. Learning language: Simplified Chinese (extensible to Traditional).
 
 ## 1. Audit result (Phase 0)
@@ -21,7 +21,7 @@
 
 ## 3. Current work
 
-Latest: applied `elysia_icon.jpg` as brand logo, favicon, profile avatar and Elysia bot launcher/panel; redesigned Dashboard with persisted metrics (/api/dashboard) and hidden backend internals; added `scripts/check-client-leaks.mjs` to fail build on any SQL/secret/backend identifier in client assets.
+Latest: evaluated Cloudflare Pages vs Workers + Static Assets — Pages Functions share the same Workers runtime/10 ms CPU Free limit and Cloudflare recommends Workers for full-stack, so no migration (documented in ARCHITECTURE.md). Applied `elysia_icon.jpg` as brand logo, favicon, profile avatar and Elysia bot launcher; Dashboard uses persisted metrics; client leak-check enforces backend isolation. Imported official HSK 1 sample exam reading Q36–40 via HTTP Range from chinesetest.cn's 395 MB ZIP (only 2 PDFs, ~535 KB downloaded) with server-side scoring and persisted attempts.
 
 Owner directed that all teaching content MUST come from official HSK and verified Chinese sources, not self-authored. Replaced all self-authored seeds and removed self-authored placement questions: official **HSK 3.0 考试大纲** (CLEC, 2025-11) imported via `scripts/import-official-hsk3.py` → **10,937 unique official vocabulary entries** (CVDICT Vietnamese glosses, CC BY-SA 4.0) and **921 official grammar outline entries**, `is_official = 1`, `syllabus_version = '3.0'`. Fixed auth regression (expired cached Firebase keys → Google JWK endpoint). Added server-side SM-2 flashcards + review logs + browser `zh-CN` TTS audio (Phase 4). Groq free evaluated but not activated.
 
@@ -102,4 +102,4 @@ Additional executed checks:
 
 ## 9. Next action
 
-Phase 3 (Dashboard/progress from persisted data) + Phase 6 exercises using official HSK 3.0 Sample Questions (chinesetest.cn, 395 MB ZIP — review license before import); Elysia AI remains off pending provider approval.
+Phase 6 expansion: extract remaining official HSK 1–6 sample questions and audio (via HTTP Range, no full 395 MB download) before Phase 5/7; Elysia AI remains off pending provider approval.

@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { to: '/dictionary', label: 'Từ điển', end: false, Icon: SearchIcon },
   { to: '/grammar', label: 'Ngữ pháp', end: false, Icon: TargetIcon },
   { to: '/flashcards', label: 'Thẻ ghi nhớ', end: false, Icon: SparkleIcon },
+  { to: '/practice', label: 'Luyện tập', end: false, Icon: TargetIcon },
   { to: '/account', label: 'Tài khoản', end: false, Icon: UserIcon },
 ];
 
