@@ -48,3 +48,7 @@
 
 - Verified Cloudflare Pages vs Workers + Static Assets: Pages Functions run on the same Workers runtime with the same 10 ms Free CPU cap; official guidance recommends Workers for full-stack. Kept current architecture.
 - Fetched only 2 official HSK 1 sample PDFs (~535 KB) from chinesetest.cn's 395 MB ZIP via HTTP Range; imported official reading Part 4 (Q36–40, `0013`) + Part 2 matching (Q26–30, `0014`/`0015`) = 10 official questions with answer key, server-side scoring, persisted attempts, and `/practice` UI; E2E 10/10 passed with 0 console errors.
+
+## 2027-01-03 — Phase 5 YouTube Learning Studio
+
+- Added `0016_video_studio.sql`, VTT/SRT parser with unit tests, and `/video` UI: official `youtube-nocookie.com` embed with JS API, user-uploaded subtitles only (`provenance='user_provided'`), active-cue highlight, click-to-seek via postMessage, timestamped notes, ownership checks and CSP frame-src update. E2E passed with 0 app console errors.

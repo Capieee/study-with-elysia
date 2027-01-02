@@ -82,6 +82,17 @@ All require a verified Bearer Firebase ID token. Collection responses are pagina
 | `GET` | `/api/exams/official-hsk1` | Bearer | `{ items, source }` — 10 official reading questions (Q26–30 + Q36–40) **without** correct answers |
 | `POST` | `/api/exams/official-hsk1/submit` | Bearer | `{ correctCount, totalQuestions, details }` — server-side scoring, persisted `exam_attempts` |
 
+## Endpoints (Phase 5 — YouTube Studio)
+
+| Method | Path | Auth | Body | Response `data` |
+|---|---|---|---|---|
+| `GET` | `/api/video` | Bearer | — | `{ items }` owned videos with note/track counts |
+| `POST` | `/api/video` | Bearer | `{ youtubeId (11 chars), title? }` | Video resource |
+| `GET` | `/api/video/:id` | Bearer | — | Video + latest user-provided cues + notes |
+| `POST` | `/api/video/:id/subtitles` | Bearer | `{ content }` VTT/SRT ≤200 KB | `{ provenance: 'user_provided', format, cueCount, cues }` |
+| `POST` | `/api/video/:id/notes` | Bearer | `{ startSec, sentence, note }` | `201` note |
+| `DELETE` | `/api/video/notes/:noteId` | Bearer | — | `{ deleted: true }` (ownership scoped) |
+
 ## Planned endpoint groups (added per phase)
 
 `/api/video`, `/api/exams`, `/api/mistakes`, `/api/analytics`, `/api/ai`. Each group follows the same response/error/pagination contract and enforces server-side ownership.

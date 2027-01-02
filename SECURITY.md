@@ -17,7 +17,8 @@
 | Clickjacking / MIME sniffing / referrer leakage | `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, CSP. |
 
 | Content write authorization | `POST /api/vocabulary` uses `requireRole('admin')`; role read from D1 via verified `firebase_uid`, never from client. |
-| User data ownership | `user_favorites` and `search_history` are scoped by server-resolved `session.user.id`; like-wildcards in search input are escaped. |
+| User data ownership | `user_favorites`, `search_history`, `video_notes` and video resources are scoped by server-resolved `session.user.id`; like-wildcards in search input are escaped. |
+| Untrusted subtitle / embed input | YouTube IDs validated against `^[A-Za-z0-9_-]{11}$`; user VTT/SRT capped at 200 KB and parsed into structured cues (never rendered as HTML); CSP `frame-src` allows only `youtube-nocookie.com`/`youtube.com`; no third-party captions fetched or video rehosted. |
 
 ## Known risks and outstanding work
 

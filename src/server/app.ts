@@ -11,6 +11,7 @@ import { registerLearningRoutes } from './routes/learning';
 import { registerFlashcardRoutes } from './routes/flashcards';
 import { registerDashboardRoutes } from './routes/dashboard';
 import { registerExamRoutes } from './routes/exams';
+import { registerVideoRoutes } from './routes/video';
 import type { AppEnv } from './types';
 
 export interface AppDependencies extends AuthRouteDependencies, MeRouteDependencies {
@@ -48,11 +49,14 @@ export function createApp(deps: AppDependencies): Hono<AppEnv> {
   app.use('/api/dashboard', deps.authMiddleware);
   app.use('/api/exams', deps.authMiddleware);
   app.use('/api/exams/*', deps.authMiddleware);
+  app.use('/api/video', deps.authMiddleware);
+  app.use('/api/video/*', deps.authMiddleware);
   registerContentRoutes(app);
   registerLearningRoutes(app);
   registerFlashcardRoutes(app);
   registerDashboardRoutes(app);
   registerExamRoutes(app);
+  registerVideoRoutes(app);
 
   return app;
 }

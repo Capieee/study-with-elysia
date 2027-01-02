@@ -9,6 +9,7 @@ import { DashboardPage } from './pages/DashboardPage';
 import { DictionaryPage } from './pages/DictionaryPage';
 import { FlashcardsPage } from './pages/FlashcardsPage';
 import { PracticePage } from './pages/PracticePage';
+import { VideoPage } from './pages/VideoPage';
 import { GrammarPage } from './pages/GrammarPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { LoginPage } from './pages/LoginPage';
@@ -60,6 +61,7 @@ export function App() {
       <Route path="/grammar" element={<RequireAuth><GrammarPage /></RequireAuth>} />
       <Route path="/flashcards" element={<RequireAuth><FlashcardsPage /></RequireAuth>} />
       <Route path="/practice" element={<RequireAuth><PracticePage /></RequireAuth>} />
+      <Route path="/video" element={<RequireAuth><VideoPage /></RequireAuth>} />
       <Route path="/account" element={<RequireAuth><AccountPage /></RequireAuth>} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

@@ -12,6 +12,7 @@ const NAV_ITEMS = [
   { to: '/grammar', label: 'Ngữ pháp', end: false, Icon: TargetIcon },
   { to: '/flashcards', label: 'Thẻ ghi nhớ', end: false, Icon: SparkleIcon },
   { to: '/practice', label: 'Luyện tập', end: false, Icon: TargetIcon },
+  { to: '/video', label: 'Video', end: false, Icon: BookIcon },
   { to: '/account', label: 'Tài khoản', end: false, Icon: UserIcon },
 ];
 

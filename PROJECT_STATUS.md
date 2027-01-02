@@ -1,7 +1,7 @@
 # PROJECT_STATUS — Study with Elysia
 
 **Last updated:** 2026-12-30
-**Current phase:** Phase 0 ✅ · Phase 1 ✅ · Phase 2 ✅ · Phase 3 ✅ · Phase 4 ✅ · **Phase 6 (partial: official HSK 1 reading sample)**; Phases 5 & 7 pending. Repository public at `https://github.com/Capieee/study-with-elysia`; web live at `https://study-with-elysia.elysiaa27.workers.dev`.
+**Current phase:** Phase 0 ✅ · Phase 1 ✅ · Phase 2 ✅ · Phase 3 ✅ · Phase 4 ✅ · **Phase 5 (YouTube Learning Studio with user-provided subtitles) ✅** · Phase 6 (partial: 10 official HSK 1 reading questions); Phase 7 AI pending approval. Repository public at `https://github.com/Capieee/study-with-elysia`; web live at `https://study-with-elysia.elysiaa27.workers.dev`.
 **Official name:** Study with Elysia. UI language: Vietnamese. Learning language: Simplified Chinese (extensible to Traditional).
 
 ## 1. Audit result (Phase 0)
@@ -21,7 +21,9 @@
 
 ## 3. Current work
 
-Latest: evaluated Cloudflare Pages vs Workers + Static Assets — Pages Functions share the same Workers runtime/10 ms CPU Free limit and Cloudflare recommends Workers for full-stack, so no migration (documented in ARCHITECTURE.md). Applied `elysia_icon.jpg` as brand logo, favicon, profile avatar and Elysia bot launcher; Dashboard uses persisted metrics; client leak-check enforces backend isolation. Imported 10 official HSK 1 sample questions (reading Q26–30 + Q36–40) via HTTP Range from chinesetest.cn's 395 MB ZIP (only 2 PDFs, ~535 KB downloaded) with server-side scoring and persisted attempts.
+Latest: Phase 5 YouTube Learning Studio shipped — official `youtube-nocookie.com` embed with JS API, user-uploaded VTT/SRT cues parsed & persisted (`provenance='user_provided'`), active-cue highlight, click-to-seek via postMessage, notes, strict 11-char video ID validation and 200 KB subtitle limit; E2E passed with 0 app console errors.
+
+Evaluated Cloudflare Pages vs Workers + Static Assets — Pages Functions share the same Workers runtime/10 ms CPU Free limit and Cloudflare recommends Workers for full-stack, so no migration (documented in ARCHITECTURE.md). Applied `elysia_icon.jpg` as brand logo, favicon, profile avatar and Elysia bot launcher; Dashboard uses persisted metrics; client leak-check enforces backend isolation. Imported 10 official HSK 1 sample questions (reading Q26–30 + Q36–40) via HTTP Range from chinesetest.cn's 395 MB ZIP (only 2 PDFs, ~535 KB downloaded) with server-side scoring and persisted attempts.
 
 Owner directed that all teaching content MUST come from official HSK and verified Chinese sources, not self-authored. Replaced all self-authored seeds and removed self-authored placement questions: official **HSK 3.0 考试大纲** (CLEC, 2025-11) imported via `scripts/import-official-hsk3.py` → **10,937 unique official vocabulary entries** (CVDICT Vietnamese glosses, CC BY-SA 4.0) and **921 official grammar outline entries**, `is_official = 1`, `syllabus_version = '3.0'`. Fixed auth regression (expired cached Firebase keys → Google JWK endpoint). Added server-side SM-2 flashcards + review logs + browser `zh-CN` TTS audio (Phase 4). Groq free evaluated but not activated.
 

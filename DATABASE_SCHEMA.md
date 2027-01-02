@@ -87,6 +87,10 @@ Every HSK-tagged row carries `syllabus_version` (default `'3.0'`) and `source` +
 
 `exam_questions` (reading Part 4 Q36–40), `exam_matching_questions` (matching Part 2 Q26–30, options A–F), `exam_attempts` (server-scored results persisted with answers JSON for a future Mistake Notebook). All `is_official=1`, `syllabus_version='3.0'`. Scripts: `scripts/fetch-official-hsk1-sample.py` (HTTP Range), `scripts/import-official-hsk1-exam.py`, `scripts/import-official-hsk1-matching.py`.
 
+## Migration 0016 — YouTube Learning Studio
+
+`video_resources` (user-owned, strict 11-char `youtube_id`), `subtitle_tracks` (`provenance='user_provided'` only, `format` vtt/srt, parsed `cues_json`), `video_notes` (user-owned timestamped sentence + note). No fabricated captions, no downloaded/rehosted video.
+
 ## Planned entities (created when their phase ships, not before)
 - Phase 3: `study_sessions`, `learning_progress`, `daily_goals`, `user_streaks`.
 - Phase 4: `flashcard_decks`, `flashcards`, `review_logs` (every review event persisted; due date computed server-side).
