@@ -1,53 +1,65 @@
 import type { Hono } from 'hono';
 import { objectSchema } from '../../shared/schemas';
-import { AppError, success } from '../lib/errors';
+import { success } from '../lib/errors';
 import type { AppEnv } from '../types';
 
-interface QuestionRow {
+interface McqRow {
   id: string;
   prompt_zh: string;
   option_a: string;
   option_b: string;
   option_c: string;
-  correct_option: 'A' | 'B' | 'C';
+  option_d?: string;
+  option_e?: string;
+  option_f?: string;
+  correct_option: string;
 }
 
 const submitSchema = objectSchema({
   answers: (value, path, issues) => {
-    if (!Array.isArray(value) || value.length !== 5 || !value.every((v) => ['A', 'B', 'C'].includes(String(v)))) {
-      issues.push({ path, message: 'Expected 5 choices (A–C).' });
-      return [];
+    if (typeof value !== 'object' || value === null || Array.isArray(value) ||
+        !Object.values(value).every((v) => typeof v === 'string' && /^[A-F]$/.test(v))) {
+      issues.push({ path, message: 'Expected a map of question IDs to choices A–F.' });
+      return {};
     }
-    return value as Array<'A' | 'B' | 'C'>;
+    return value as Record<string, string>;
   },
 });
 
+async function loadOfficialQuestions(d1: D1Database): Promise<McqRow[]> {
+  const mcq = await d1.prepare(
+    `SELECT id, prompt_zh, option_a, option_b, option_c, correct_option
+     FROM exam_questions WHERE source = 'official_hsk1_sample' ORDER BY id`,
+  ).all<McqRow>();
+  const matching = await d1.prepare(
+    `SELECT id, prompt_zh, option_a, option_b, option_c, option_d, option_e, option_f, correct_option
+     FROM exam_matching_questions WHERE source = 'official_hsk1_sample' ORDER BY id`,
+  ).all<McqRow>();
+  return [...(matching.results ?? []), ...(mcq.results ?? [])];
+}
+
+function toPublic(row: McqRow) {
+  const options: Record<string, string> = { A: row.option_a, B: row.option_b, C: row.option_c };
+  if (row.option_d) { options.D = row.option_d; options.E = row.option_e!; options.F = row.option_f!; }
+  return { id: row.id, promptZh: row.prompt_zh, options };
+}
+
 export function registerExamRoutes(app: Hono<AppEnv>): void {
   app.get('/api/exams/official-hsk1', async (c) => {
-    const rows = await c.env.DB.prepare(
-      `SELECT id, prompt_zh, option_a, option_b, option_c, correct_option
-       FROM exam_questions WHERE source = 'official_hsk1_sample' ORDER BY id`,
-    ).all<QuestionRow>();
-    // Correct answers stay server-side until submission (never leak before scoring).
+    const questions = await loadOfficialQuestions(c.env.DB);
+    // Correct answers stay server-side until submission.
     return c.json(success({
-      items: (rows.results ?? []).map(({ correct_option: _c, ...q }) => q),
-      source: 'HSK（一级）样卷 · 阅读第四部分 (CLEC)',
+      items: questions.map(toPublic),
+      source: 'HSK（一级）样卷 · 阅读第二部分与第四部分 (CLEC)',
     }));
   });
 
   app.post('/api/exams/official-hsk1/submit', async (c) => {
     const { answers } = submitSchema.parse(await c.req.json());
-    const rows = await c.env.DB.prepare(
-      `SELECT id, prompt_zh, correct_option FROM exam_questions
-       WHERE source = 'official_hsk1_sample' ORDER BY id`,
-    ).all<{ id: string; prompt_zh: string; correct_option: 'A' | 'B' | 'C' }>();
-    const questions = rows.results ?? [];
-    if (questions.length !== answers.length) {
-      throw new AppError(400, 'VALIDATION_ERROR', 'Số đáp án không khớp số câu hỏi.');
-    }
-    const details = questions.map((q, i) => ({
+    const questions = await loadOfficialQuestions(c.env.DB);
+    const details = questions.map((q) => ({
       questionId: q.id,
-      correct: answers[i] === q.correct_option,
+      correct: answers[q.id] === q.correct_option,
       correctOption: q.correct_option,
     }));
     const correctCount = details.filter((d) => d.correct).length;

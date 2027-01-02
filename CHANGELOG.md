@@ -47,4 +47,4 @@
 ## 2027-01-03 — Workers decision + official HSK 1 practice
 
 - Verified Cloudflare Pages vs Workers + Static Assets: Pages Functions run on the same Workers runtime with the same 10 ms Free CPU cap; official guidance recommends Workers for full-stack. Kept current architecture.
-- Fetched only 2 official HSK 1 sample PDFs (~535 KB) from chinesetest.cn's 395 MB ZIP via HTTP Range; imported 5 reading MCQs with official answer key (`0013_official_hsk1_exam.sql`), added server-side scoring, persisted attempts, and `/practice` UI; E2E 5/5 passed with 0 console errors.
+- Fetched only 2 official HSK 1 sample PDFs (~535 KB) from chinesetest.cn's 395 MB ZIP via HTTP Range; imported official reading Part 4 (Q36–40, `0013`) + Part 2 matching (Q26–30, `0014`/`0015`) = 10 official questions with answer key, server-side scoring, persisted attempts, and `/practice` UI; E2E 10/10 passed with 0 console errors.

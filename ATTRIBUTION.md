@@ -16,7 +16,7 @@ Vietnamese meanings joined to the official word list are from **CVDICT** by **Ph
 
 ## Official HSK 1 sample paper
 
-Reading Part 4 (Q36–40) in `migrations/0013_official_hsk1_exam.sql` is extracted from `HSK/HSK（一级）样卷.pdf` and `HSK/HSK（一级）样卷答案.pdf` published by CLEC on https://www.chinesetest.cn/ (`HSK3.0.zip`). Used for practice with attribution; no CLEC endorsement implied.
+Reading Part 2 (Q26–30, `0014`/`0015`) and Part 4 (Q36–40, `0013`) are extracted from `HSK/HSK（一级）样卷.pdf` and `HSK/HSK（一级）样卷答案.pdf` published by CLEC on https://www.chinesetest.cn/ (`HSK3.0.zip`). Used for practice with attribution; no CLEC endorsement implied.
 
 ## Removed content
 

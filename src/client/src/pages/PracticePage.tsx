@@ -7,10 +7,8 @@ import { apiRequest } from '../lib/apiClient';
 
 interface Question {
   id: string;
-  prompt_zh: string;
-  option_a: string;
-  option_b: string;
-  option_c: string;
+  promptZh: string;
+  options: Record<string, string>;
 }
 interface ExamResult {
   correctCount: number;
@@ -57,7 +55,7 @@ export function PracticePage() {
       const res = await apiRequest<ExamResult>('/exams/official-hsk1/submit', {
         method: 'POST',
         token,
-        body: { answers: questions.map((q) => answers[q.id]) },
+        body: { answers },
       });
       setResult(res);
     } catch (err) {
@@ -73,7 +71,7 @@ export function PracticePage() {
         <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Đề mẫu chính thức</p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Luyện đọc HSK 1</h1>
         <p className="mt-2 text-sm" style={{ color: 'var(--color-text-muted)' }}>
-          {source || 'Đang tải nguồn đề…'} · Chấm điểm hoàn toàn phía máy chủ; không tự thêm giải thích hay bản dịch.
+          {source || 'Đang tải nguồn đề…'} · {questions.length} câu · Chấm điểm phía máy chủ; không tự thêm giải thích hay bản dịch.
         </p>
       </header>
 
@@ -98,10 +96,9 @@ export function PracticePage() {
               <fieldset key={q.id} className="card p-5">
                 <legend className="sr-only">Câu {i + 1}</legend>
                 <p className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Câu {i + 1}/{questions.length}</p>
-                <p lang="zh-Hans" className="mt-2 text-lg font-medium leading-relaxed">{q.prompt_zh}</p>
-                <div className="mt-4 grid gap-2 sm:grid-cols-3">
-                  {(['A', 'B', 'C'] as const).map((key) => {
-                    const value = q[`option_${key.toLowerCase()}` as 'option_a' | 'option_b' | 'option_c'];
+                <p lang="zh-Hans" className="mt-2 text-lg font-medium leading-relaxed">{q.promptZh}</p>
+                <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {Object.entries(q.options).map(([key, value]) => {
                     const selected = answers[q.id] === key;
                     const isCorrect = detail?.correctOption === key;
                     return (

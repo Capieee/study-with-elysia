@@ -79,7 +79,7 @@ All require a verified Bearer Firebase ID token. Collection responses are pagina
 
 | Method | Path | Auth | Response `data` |
 |---|---|---|---|
-| `GET` | `/api/exams/official-hsk1` | Bearer | `{ items, source }` — official questions **without** correct answers |
+| `GET` | `/api/exams/official-hsk1` | Bearer | `{ items, source }` — 10 official reading questions (Q26–30 + Q36–40) **without** correct answers |
 | `POST` | `/api/exams/official-hsk1/submit` | Bearer | `{ correctCount, totalQuestions, details }` — server-side scoring, persisted `exam_attempts` |
 
 ## Planned endpoint groups (added per phase)
