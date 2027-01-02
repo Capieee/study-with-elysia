@@ -3,6 +3,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Brand } from './Brand';
 import { BookIcon, HomeIcon, LogoutIcon, SearchIcon, SparkleIcon, TargetIcon, UserIcon } from './Icons';
+import { ElysiaAssistant } from './ElysiaAssistant';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Tổng quan', end: true, Icon: HomeIcon },
@@ -65,11 +66,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
 
         <div className="mt-auto hidden border-t pt-4 lg:block" style={{ borderColor: 'var(--color-border)' }}>
-          <div className="mb-3 min-w-0">
-            <p className="truncate text-sm font-medium">{session?.user.displayName ?? 'Học viên'}</p>
-            <p className="truncate text-xs" style={{ color: 'var(--color-text-muted)' }}>
-              {session?.user.email}
-            </p>
+          <div className="mb-3 flex min-w-0 items-center gap-2.5">
+            <img src="/elysia_icon.jpg" alt="" aria-hidden="true" width={32} height={32} className="h-8 w-8 shrink-0 rounded-full object-cover" />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium">{session?.user.displayName ?? 'Học viên'}</p>
+              <p className="truncate text-xs" style={{ color: 'var(--color-text-muted)' }}>
+                {session?.user.email}
+              </p>
+            </div>
           </div>
           <button
             type="button"
@@ -87,6 +91,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {children}
         </main>
       </div>
+      <ElysiaAssistant />
     </div>
   );
 }

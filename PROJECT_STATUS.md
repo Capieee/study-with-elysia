@@ -1,7 +1,7 @@
 # PROJECT_STATUS — Study with Elysia
 
 **Last updated:** 2026-12-30
-**Current phase:** Phase 0 ✅ · Phase 1 ✅ · Phase 2 (Learning content) ✅ · **Phase 4 (Flashcards SRS + browser TTS) ✅**; Phase 3 (Dashboard) and Phase 5–7 pending. Repository public at `https://github.com/Capieee/study-with-elysia`; web live at `https://study-with-elysia.elysiaa27.workers.dev`.
+**Current phase:** Phase 0 ✅ · Phase 1 ✅ · Phase 2 ✅ · Phase 3 ✅ · Phase 4 ✅; Phase 5–7 pending. Repository public at `https://github.com/Capieee/study-with-elysia`; web live at `https://study-with-elysia.elysiaa27.workers.dev`.
 **Official name:** Study with Elysia. UI language: Vietnamese. Learning language: Simplified Chinese (extensible to Traditional).
 
 ## 1. Audit result (Phase 0)
@@ -20,6 +20,8 @@
 | 2 (slice 1) | Content schema with `syllabus_version`, 1,882 starter lexicon entries, indexed/paginated Chinese–Vietnamese dictionary with toneless/numbered Pinyin search, favorites, search history, HSK 3.0 9-level course shell, admin-only content writes, attribution | `migrations/0003_content.sql`, `0004_seed_lexicon.sql`, `0005_seed_expansion.sql`, `ATTRIBUTION.md`, `scripts/generate-seed.mjs`, `scripts/generate-expansion.mjs`, `src/server/db/contentRepository.ts`, `src/server/routes/content.ts`, `src/client/src/pages/DictionaryPage.tsx`, `CoursesPage.tsx` |
 
 ## 3. Current work
+
+Latest: applied `elysia_icon.jpg` as brand logo, favicon, profile avatar and Elysia bot launcher/panel; redesigned Dashboard with persisted metrics (/api/dashboard) and hidden backend internals; added `scripts/check-client-leaks.mjs` to fail build on any SQL/secret/backend identifier in client assets.
 
 Owner directed that all teaching content MUST come from official HSK and verified Chinese sources, not self-authored. Replaced all self-authored seeds and removed self-authored placement questions: official **HSK 3.0 考试大纲** (CLEC, 2025-11) imported via `scripts/import-official-hsk3.py` → **10,937 unique official vocabulary entries** (CVDICT Vietnamese glosses, CC BY-SA 4.0) and **921 official grammar outline entries**, `is_official = 1`, `syllabus_version = '3.0'`. Fixed auth regression (expired cached Firebase keys → Google JWK endpoint). Added server-side SM-2 flashcards + review logs + browser `zh-CN` TTS audio (Phase 4). Groq free evaluated but not activated.
 

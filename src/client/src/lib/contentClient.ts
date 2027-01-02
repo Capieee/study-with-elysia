@@ -10,7 +10,7 @@ export interface DictionaryParams {
   page?: number;
   limit?: number;
   hskLevel?: number;
-  source?: 'official_hsk3_syllabus' | 'cvdict_starter';
+  source?: 'hsk' | 'cvdict';
 }
 
 export function queryString(params: DictionaryParams): string {

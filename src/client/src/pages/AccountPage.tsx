@@ -166,7 +166,7 @@ export function AccountPage() {
           <LockIcon size={19} /> Đổi mật khẩu
         </h2>
         <p className="mt-1 text-sm" style={{ color: 'var(--color-text-muted)' }}>
-          Mật khẩu được xác thực và cập nhật bởi Firebase Authentication.
+          Mật khẩu được xử lý an toàn bởi dịch vụ xác thực; ứng dụng không lưu mật khẩu.
         </p>
         <form onSubmit={handleChangePassword} noValidate className="mt-5 space-y-4">
           <PasswordField

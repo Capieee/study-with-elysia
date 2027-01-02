@@ -35,7 +35,7 @@ All require a verified Bearer Firebase ID token. Collection responses are pagina
 
 | Method | Path | Auth | Query / Body | Response `data` |
 |---|---|---|---|---|
-| `GET` | `/api/dictionary` | Bearer | `q`, `page`, `limit` (≤50), `hskLevel`, `source` | Paginated `VocabularyEntry` (search Chinese prefix, toneless/numbered Pinyin prefix, Vietnamese substring; records search history) |
+| `GET` | `/api/dictionary` | Bearer | `q`, `page`, `limit` (≤50), `hskLevel`, `source` (`hsk` \| `cvdict`) | Paginated `VocabularyEntry` (search Chinese prefix, toneless/numbered Pinyin prefix, Vietnamese substring; records search history; internal source values stay server-side) |
 | `GET` | `/api/vocabulary` | Bearer | same as `/api/dictionary` | Paginated `VocabularyEntry` |
 | `GET` | `/api/vocabulary/:id` | Bearer | — | `VocabularyEntry` with `isFavorite` |
 | `POST` | `/api/vocabulary` | Bearer + **admin** | `createVocabularySchema` | `201` `VocabularyEntry`; `403 FORBIDDEN` for students |
@@ -68,6 +68,12 @@ All require a verified Bearer Firebase ID token. Collection responses are pagina
 | `GET` | `/api/flashcards/due` | Bearer | `deckId?` | `{ items }` of due cards |
 | `POST` | `/api/flashcards/:id/review` | Bearer | `{ rating: 1..4 }` | Server-computed SM-2 `dueAt`, `easeFactor`, `intervalDays`, `repetitions`; every event persisted in `review_logs` |
 | `GET` | `/api/flashcards/stats` | Bearer | — | `{ totalReviews, retentionPercent, dueNow, definition }` |
+
+## Endpoints (Phase 3 — Dashboard)
+
+| Method | Path | Auth | Response `data` |
+|---|---|---|---|
+| `GET` | `/api/dashboard` | Bearer | `{ metrics: { totalReviews, dueNow, retentionPercent, reviewedWords, favoritesCount }, recentReviews, definitions }` — every metric computed from persisted rows with written definitions; no fabricated study time or streak |
 
 ## Planned endpoint groups (added per phase)
 

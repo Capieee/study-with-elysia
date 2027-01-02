@@ -37,3 +37,9 @@
 
 - Owner required teaching content from official HSK/verified Chinese sources only. Imported official **HSK 3.0 考试大纲** (CLEC 2025-11, chinesetest.cn) via `scripts/import-official-hsk3.py`: 10,937 unique official vocabulary entries + 921 grammar outline entries, Vietnamese meanings joined from CVDICT (CC BY-SA 4.0, `ATTRIBUTION.md`). Removed all self-authored seeds and the self-authored placement assessment. Fixed Pinyin search normalization for official words (e.g. `ni3 hao3` → 你好).
 - Added Phase 4 flashcards with server-side SM-2 scheduling (`0012_srs.sql`), persisted review logs, retention stats and browser `zh-CN` TTS playback; 33 Vitest tests, E2E and production deploy verified.
+
+## 2027-01-02 — Elysia branding, Phase 3 Dashboard, frontend isolation
+
+- Used `elysia_icon.jpg` for brand logo, favicon, profile avatar and a compact Elysia bot launcher/panel (honest unavailable state, no simulated replies).
+- Added `/api/dashboard` and redesigned Dashboard with persisted metrics + written definitions; no fabricated streak or study time.
+- Hardened frontend/backend isolation: opaque public source codes (`hsk`/`cvdict`), removed deployment hints from user-facing messages, added `scripts/check-client-leaks.mjs` to the build so any SQL/secret/backend identifier in `dist-client` fails the build.

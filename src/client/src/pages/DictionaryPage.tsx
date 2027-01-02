@@ -24,7 +24,7 @@ export function DictionaryPage() {
   const [query, setQuery] = useState('');
   const [debounced, setDebounced] = useState('');
   const [hskLevel, setHskLevel] = useState<number | undefined>(undefined);
-  const [source, setSource] = useState<'official_hsk3_syllabus' | 'cvdict_starter' | undefined>(undefined);
+  const [source, setSource] = useState<'hsk' | 'cvdict' | undefined>(undefined);
   const [page, setPage] = useState(1);
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [result, setResult] = useState<Paginated<VocabularyEntry> | null>(null);
@@ -139,11 +139,11 @@ export function DictionaryPage() {
             id="source-filter"
             className="input w-auto min-h-10 py-1.5 text-sm"
             value={source ?? ''}
-            onChange={(e) => { setSource(e.target.value ? e.target.value as 'official_hsk3_syllabus' | 'cvdict_starter' : undefined); setPage(1); }}
+            onChange={(e) => { setSource(e.target.value ? e.target.value as 'hsk' | 'cvdict' : undefined); setPage(1); }}
           >
             <option value="">Mọi nguồn</option>
-            <option value="official_hsk3_syllabus">HSK 3.0 chính thức</option>
-            <option value="cvdict_starter">CVDICT</option>
+            <option value="hsk">HSK 3.0 chính thức</option>
+            <option value="cvdict">CVDICT</option>
           </select>
           <button
             type="button"

@@ -53,7 +53,7 @@ export const UI_MESSAGES = {
   emailResetUnavailable:
     'Gửi email đặt lại mật khẩu chưa khả dụng vì dự án chưa có domain gửi email được xác thực. Khi đã đăng nhập, bạn có thể đổi mật khẩu trong mục Tài khoản.',
   firebaseUnconfigured:
-    'Chưa cấu hình Firebase Authentication. Hãy tạo dự án Firebase (gói Spark miễn phí), bật đăng nhập Email/Password và khai báo các biến FIREBASE_* trong .dev.vars / Wrangler vars.',
+    'Dịch vụ đăng nhập chưa được thiết lập. Vui lòng thử lại sau hoặc liên hệ quản trị viên.',
 };
 
 function friendlyAuthError(err: unknown): string {

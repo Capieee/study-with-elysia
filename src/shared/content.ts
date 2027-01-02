@@ -87,13 +87,13 @@ export const dictionaryQuerySchema: Schema<DictionaryQuery> = objectSchema<Dicti
     }
     return n;
   },
+  // Public opaque codes; internal source values never leave the backend.
   source: (value, path, issues) => {
     if (value === undefined || value === '') return undefined;
-    if (value !== 'official_hsk3_syllabus' && value !== 'cvdict_starter') {
-      issues.push({ path, message: 'Expected official_hsk3_syllabus or cvdict_starter.' });
-      return undefined;
-    }
-    return value;
+    if (value === 'hsk') return 'official_hsk3_syllabus';
+    if (value === 'cvdict') return 'cvdict_starter';
+    issues.push({ path, message: 'Expected hsk or cvdict.' });
+    return undefined;
   },
 });
 

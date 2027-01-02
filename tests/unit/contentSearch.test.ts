@@ -41,7 +41,7 @@ describe('buildSearchClause', () => {
   });
 
   it('applies HSK level and source filters', () => {
-    const query = dictionaryQuerySchema.parse({ hskLevel: '1', source: 'official_hsk3_syllabus' });
+    const query = dictionaryQuerySchema.parse({ hskLevel: '1', source: 'hsk' });
     const { where, params } = buildSearchClause(query);
     expect(where).toContain('v.hsk_level = ?');
     expect(where).toContain('v.source = ?');
